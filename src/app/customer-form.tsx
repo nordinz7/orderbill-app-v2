@@ -8,7 +8,9 @@ import { getCustomer, saveCustomer, type Customer } from '@/db/queries';
 import type { Database } from '@/db/schema';
 import { useAlertError } from '@/hooks/use-alert-error';
 import { notifyDataChanged, useDbQuery } from '@/hooks/use-db-query';
-import { useFormat } from '@/hooks/use-settings';
+import { useFormat, useSettings } from '@/hooks/use-settings';
+import { COUNTRIES, toCountryCode } from '@/lib/countries';
+import { formatPhone } from '@/lib/phone';
 
 export default function CustomerFormScreen() {
   const { t } = useFormat();
@@ -31,6 +33,7 @@ function CustomerForm({ customer }: { customer: Customer | null }) {
   const db = useSQLiteContext();
   const { t } = useFormat();
   const alertError = useAlertError();
+  const country = toCountryCode(useSettings().country);
   const [name, setName] = useState(customer?.name ?? '');
   const [phone, setPhone] = useState(customer?.phone ?? '');
   const [address, setAddress] = useState(customer?.address ?? '');
@@ -43,7 +46,7 @@ function CustomerForm({ customer }: { customer: Customer | null }) {
     setBusy(true);
     try {
       const id = await saveCustomer(db, customer?.id ?? null, {
-        name: name.trim(), phone: phone.trim() || null, address: address.trim() || null,
+        name: name.trim(), phone: formatPhone(phone, country) || null, address: address.trim() || null,
       });
       notifyDataChanged();
       if (customer) router.back();
@@ -67,6 +70,7 @@ function CustomerForm({ customer }: { customer: Customer | null }) {
       <Field
         optional
         label={t('phone')}
+        hint={t('prefixHint', { prefix: COUNTRIES[country].prefix })}
         value={phone}
         onChangeText={setPhone}
         keyboardType="phone-pad"

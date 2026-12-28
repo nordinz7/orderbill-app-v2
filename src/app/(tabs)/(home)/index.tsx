@@ -11,13 +11,12 @@ import { useDbQuery } from '@/hooks/use-db-query';
 import { useFormat, useSettings } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
 import { isBackupDue } from '@/lib/ledger';
-
-const digits = (text: string) => text.replace(/\D/g, '');
+import { phoneMatches } from '@/lib/phone';
 
 function matches(customer: CustomerWithTotals, search: string) {
   const query = search.trim().toLowerCase();
   if (customer.name.toLowerCase().includes(query)) return true;
-  return digits(query) !== '' && digits(customer.phone ?? '').includes(digits(query));
+  return phoneMatches(customer.phone ?? '', query);
 }
 
 const addCustomer = () => router.push('/customer-form');

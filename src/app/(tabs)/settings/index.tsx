@@ -156,6 +156,12 @@ export default function SettingsScreen() {
             onPress={() => router.push('/company')}
           />
           <Divider />
+          <Row
+            label={t('importContacts')}
+            hint={t('importContactsHint')}
+            onPress={() => router.push('/import-contacts')}
+          />
+          <Divider />
           <Row label={t('deletedCustomers')} onPress={() => router.push('/deleted-customers')} />
           <Divider />
           <Row label={t('version')} value={Constants.expoConfig?.version ?? '–'} />

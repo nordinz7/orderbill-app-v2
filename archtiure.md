@@ -69,7 +69,10 @@ settings
 
 - dark mode
 - language: English / Tamil
-- company details (name, address, phone, currency)
+- company details (name, country, address, phone, currency)
+  - country fills in the currency and the phone prefix
+- import customers from contacts
+  - same phone number, or same name when one has no phone, counts as a duplicate and is not added
 - backup: export through the share sheet, show last backup date, remind weekly
 - restore: replaces everything, after a warning and an automatic backup of current data
 - deleted customers: view and restore

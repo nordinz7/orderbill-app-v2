@@ -4,6 +4,7 @@ import { Appearance } from 'react-native';
 
 import { readSettings, writeSetting } from '@/db/queries';
 import { months, strings, type Language, type StringKey } from '@/i18n/strings';
+import { COUNTRIES, DEFAULT_COUNTRY, type CountryCode } from '@/lib/countries';
 import { formatDate } from '@/lib/dates';
 import { formatMoney } from '@/lib/money';
 
@@ -17,7 +18,8 @@ const DEFAULTS = {
   company_name: '',
   company_address: '',
   company_phone: '',
-  currency: 'RM',
+  country: DEFAULT_COUNTRY as CountryCode,
+  currency: COUNTRIES[DEFAULT_COUNTRY].currency as string,
   last_backup_at: '',
 };
 

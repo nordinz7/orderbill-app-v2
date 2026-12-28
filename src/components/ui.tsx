@@ -35,6 +35,8 @@ const ICONS = {
   people: { ios: 'person.2', android: 'group' },
   receipt: { ios: 'list.bullet.rectangle', android: 'receipt_long' },
   search: { ios: 'magnifyingglass', android: 'search' },
+  checked: { ios: 'checkmark.circle.fill', android: 'check_circle' },
+  unchecked: { ios: 'circle', android: 'radio_button_unchecked' },
   warning: { ios: 'exclamationmark.triangle', android: 'warning' },
 } satisfies Record<string, SymbolViewProps['name']>;
 
