@@ -11,7 +11,7 @@ import { isUnpriced, signedAmount, type Ledger, type LedgerItem } from '@/lib/le
 import { formatAmount, formatMoney } from '@/lib/money';
 
 const theme = Colors.light;
-const COLUMN = { date: 60, quantity: 48, amount: 98 };
+const COLUMN = { date: 72, quantity: 48, amount: 98 };
 const NUMBERS = { textAlign: 'right', fontVariant: ['tabular-nums'] } as const;
 
 /** The picture that gets shared. Always light, whatever the phone's theme is. */

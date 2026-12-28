@@ -26,8 +26,15 @@ export function monthRange(offset: number, now = new Date()): DateRange {
   };
 }
 
-export function formatDate(value: string, months: readonly string[], withYear = false): string {
+/** "28 Nov" this year and "28 Nov ’25" in any other year. `withYear` always gives "28 Nov 2025". */
+export function formatDate(
+  value: string,
+  months: readonly string[],
+  withYear = false,
+  now = new Date()
+): string {
   const [year, month, day] = value.split('-').map(Number);
   const text = `${day} ${months[month - 1]}`;
-  return withYear ? `${text} ${year}` : text;
+  if (withYear) return `${text} ${year}`;
+  return year === now.getFullYear() ? text : `${text} ’${String(year % 100).padStart(2, '0')}`;
 }

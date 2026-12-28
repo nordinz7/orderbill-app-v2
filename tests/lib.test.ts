@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 
 import type { Entry } from '../src/db/queries';
-import { monthRange } from '../src/lib/dates';
+import { months } from '../src/i18n/strings';
+import { formatDate, monthRange } from '../src/lib/dates';
 import { buildLedger, isBackupDue, paginate } from '../src/lib/ledger';
 import { amountToInput, formatMoney, parseAmount, parseQuantity } from '../src/lib/money';
 
@@ -63,4 +64,12 @@ test('backup reminder after a week', () => {
   expect(isBackupDue(null, '2026-12-27 00:00:00', now)).toBe(false);
   expect(isBackupDue(null, '2026-12-21 00:00:00', now)).toBe(true);
   expect(isBackupDue('2026-12-27T00:00:00Z', '2026-01-01 00:00:00', now)).toBe(false);
+});
+
+test('dates show a short year only outside the current year', () => {
+  const now = new Date(2026, 11, 28);
+  expect(formatDate('2026-11-28', months.en, false, now)).toBe('28 Nov');
+  expect(formatDate('2025-11-28', months.en, false, now)).toBe('28 Nov ’25');
+  expect(formatDate('2027-01-02', months.en, false, now)).toBe('2 Jan ’27');
+  expect(formatDate('2026-11-28', months.en, true, now)).toBe('28 Nov 2026');
 });

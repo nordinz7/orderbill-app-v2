@@ -6,7 +6,7 @@ import { useFormat } from '@/hooks/use-settings';
 import { isUnpriced, signedAmount, type LedgerItem } from '@/lib/ledger';
 import { formatAmount } from '@/lib/money';
 
-const COLUMN = { date: 58, quantity: 52, amount: 104 };
+const COLUMN = { date: 74, quantity: 52, amount: 104 };
 const NUMBERS = { textAlign: 'right', fontVariant: ['tabular-nums'] } as const;
 
 export function LedgerHeader({ theme }: { theme: Theme }) {

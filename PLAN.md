@@ -53,6 +53,7 @@ settings
 - entries screen
   - tap the customer name to open customer details
   - table columns: date, description, quantity, amount
+  - dates outside the current year show a short year, such as 28 Nov ’25
   - balance line without a label between rows after each payment (last one if several in a row)
   - current balance as the last line of the table, with count of orders not priced
   - "Set price" on orders without an amount, and a filter to show only those
