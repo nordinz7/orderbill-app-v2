@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Orderbill",
-    "slug": "orderbill-app-v2",
+    "slug": "orderbillv2",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -48,6 +48,12 @@
     "platforms": [
       "ios",
       "android"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "28bd9f5b-6167-41cf-b1e0-49138a3f4089"
+      }
+    },
+    "owner": "nordindev"
   }
 }
