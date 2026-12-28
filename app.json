@@ -50,6 +50,12 @@
         "projectId": "28bd9f5b-6167-41cf-b1e0-49138a3f4089"
       }
     },
-    "owner": "nordindev"
+    "owner": "nordindev",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/28bd9f5b-6167-41cf-b1e0-49138a3f4089"
+    }
   }
 }
