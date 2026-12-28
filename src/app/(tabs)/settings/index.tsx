@@ -20,6 +20,11 @@ import { toDateString } from '@/lib/dates';
 
 const THEMES: ThemeChoice[] = ['system', 'light', 'dark'];
 const LANGUAGES: Language[] = ['en', 'ta'];
+/** Such as "1.0.0 (c783b1a)". The commit is added in app.config.js. */
+const VERSION = [
+  Constants.expoConfig?.version ?? '–',
+  Constants.expoConfig?.extra?.commit && `(${Constants.expoConfig.extra.commit})`,
+].filter(Boolean).join(' ');
 
 export default function SettingsScreen() {
   const db = useSQLiteContext();
@@ -164,7 +169,7 @@ export default function SettingsScreen() {
           <Divider />
           <Row label={t('deletedCustomers')} onPress={() => router.push('/deleted-customers')} />
           <Divider />
-          <Row label={t('version')} value={Constants.expoConfig?.version ?? '–'} />
+          <Row label={t('version')} value={VERSION} />
         </Card>
       </ScrollView>
       <Stack.Screen options={{ title: t('settings') }} />

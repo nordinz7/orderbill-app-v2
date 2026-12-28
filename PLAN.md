@@ -83,7 +83,7 @@ settings
 - backup: export through the share sheet, show last backup date, remind weekly
 - restore: replaces everything, after a warning and an automatic backup of current data
 - deleted customers: view and restore
-- app version
+- app version, with the git commit it was built from
 
 Backup files carry a schema version so old backups can still be restored.
 
