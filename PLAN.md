@@ -62,7 +62,7 @@ settings
   - scroll to top button for long lists
   - share as invoice image for a chosen date range
     - company details as the header
-    - compact table with the same columns as the entries table, and light balance lines
+    - compact table with the same columns as the entries table, and light balance lines without a label
     - only the balance due at the bottom
     - split into several images after 25 rows
     - warn if the range has orders not priced

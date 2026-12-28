@@ -128,11 +128,14 @@ function InvoiceRow({ item }: { item: LedgerItem }) {
   const row = { flexDirection: 'row', borderTopWidth: 1, borderColor: theme.border } as const;
 
   if (item.kind !== 'entry') {
-    const label = t(item.kind === 'forward' ? 'broughtForward' : 'balance');
-    const note = item.unpriced > 0 ? ` (${t('notPriced', { n: item.unpriced })})` : '';
+    // A balance between entries is only the amount, to keep the table quiet.
+    const label = [
+      item.kind === 'forward' && t('broughtForward'),
+      item.unpriced > 0 && t('notPriced', { n: item.unpriced }),
+    ].filter(Boolean).join(' · ');
     return (
       <View style={row}>
-        <Cell first color={theme.textSecondary} style={{ textAlign: 'right' }}>{label + note}</Cell>
+        <Cell first color={theme.textSecondary} style={{ textAlign: 'right' }}>{label}</Cell>
         <Cell first width={COLUMN.amount} color={theme.textSecondary} style={NUMBERS}>
           {formatAmount(item.balance)}
         </Cell>
