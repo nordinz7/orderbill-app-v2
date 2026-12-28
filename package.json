@@ -54,7 +54,9 @@
     "doctor": "bunx expo-doctor",
     "build:android": "bunx eas-cli build --platform android --profile preview",
     "build:ios": "bunx eas-cli build --platform ios --profile preview",
-    "build:list": "bunx eas-cli build:list"
+    "build:list": "bunx eas-cli build:list",
+    "ota:production": "bunx eas-cli update --channel production --environment production",
+    "ota:preview": "bunx eas-cli update --channel preview --environment preview"
   },
   "private": true
 }
