@@ -42,13 +42,15 @@ export function LedgerRow({
         style={{
           flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three,
           paddingHorizontal: Spacing.four, paddingVertical: Spacing.two,
-          backgroundColor: theme.tintSoft,
+          borderBottomWidth: 1, borderColor: theme.border, backgroundColor: theme.background,
         }}>
-        <AppText type="smallStrong" color={theme.tint} style={{ flexShrink: 1 }}>
+        <AppText type="small" color={theme.textSecondary} style={{ flexShrink: 1 }}>
           {t(item.kind === 'forward' ? 'broughtForward' : 'balance')}
           {item.unpriced > 0 && ` (${t('notPriced', { n: item.unpriced })})`}
         </AppText>
-        <AppText type="smallStrong" color={theme.tint} style={NUMBERS}>{formatAmount(item.balance)}</AppText>
+        <AppText type="small" color={theme.textSecondary} style={NUMBERS}>
+          {formatAmount(item.balance)}
+        </AppText>
       </View>
     );
   }
@@ -80,7 +82,7 @@ export function LedgerRow({
         {!isUnpriced(entry) ? (
           <AppText
             type="smallStrong"
-            color={entry.type === 'payment' ? theme.tint : theme.text}
+            color={entry.type === 'payment' ? theme.success : theme.text}
             style={NUMBERS}>
             {formatAmount(signedAmount(entry))}
           </AppText>

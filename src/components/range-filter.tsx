@@ -7,14 +7,14 @@ import { Spacing } from '@/constants/theme';
 import { useFormat } from '@/hooks/use-settings';
 import { ALL_DATES, monthRange, today, type DateRange } from '@/lib/dates';
 
-type Preset = 'all' | 'thisMonth' | 'lastMonth' | 'chooseDates';
+const PRESETS = ['all', 'thisMonth', 'chooseDates'] as const;
+type Preset = (typeof PRESETS)[number];
 
 const same = (a: DateRange, b: DateRange) => a.from === b.from && a.to === b.to;
 
 function presetOf(range: DateRange): Preset {
   if (same(range, ALL_DATES)) return 'all';
   if (same(range, monthRange(0))) return 'thisMonth';
-  if (same(range, monthRange(-1))) return 'lastMonth';
   return 'chooseDates';
 }
 
@@ -28,7 +28,6 @@ export function RangeFilter({
     setPreset(next);
     if (next === 'all') onChange(ALL_DATES);
     if (next === 'thisMonth') onChange(monthRange(0));
-    if (next === 'lastMonth') onChange(monthRange(-1));
     if (next === 'chooseDates') {
       onChange({ from: range.from ?? monthRange(0).from, to: range.to ?? today() });
     }
@@ -41,7 +40,7 @@ export function RangeFilter({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: Spacing.two, paddingHorizontal: Spacing.four }}>
         {children}
-        {(['all', 'thisMonth', 'lastMonth', 'chooseDates'] as const).map((key) => (
+        {PRESETS.map((key) => (
           <Chip key={key} title={t(key)} selected={preset === key} onPress={() => choose(key)} />
         ))}
       </ScrollView>

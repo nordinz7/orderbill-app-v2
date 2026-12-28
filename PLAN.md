@@ -56,7 +56,7 @@ settings
   - balance line between rows after each payment (last one if several in a row)
   - current balance fixed at the bottom, with count of orders not priced
   - "Set price" on orders without an amount, and a filter to show only those
-  - filter by date range, starting with a "brought forward" line
+  - filter by all, this month, or chosen dates, starting with a "brought forward" line
   - plus button to add an entry (date defaults to today)
   - edit and delete an entry, with undo after deleting
   - scroll to top button for long lists
@@ -73,16 +73,18 @@ settings
 
 ## 2. Settings tab
 
-- dark mode
-- language: English / Tamil
+Most important first.
+
 - company details (name, country, address, phone)
   - country decides the currency and the usual phone prefix
 - currency is shown only on the final amount of an invoice
-- import customers from contacts
-  - same phone number, or same name when one has no phone, counts as a duplicate and is not added
 - backup: export through the share sheet, show last backup date, remind weekly
 - restore: replaces everything, after a warning and an automatic backup of current data
+- import customers from contacts
+  - same phone number, or same name when one has no phone, counts as a duplicate and is not added
 - deleted customers: view and restore
+- language: English / Tamil
+- dark mode
 - app version, with the git commit it was built from
 
 Backup files carry a schema version so old backups can still be restored.

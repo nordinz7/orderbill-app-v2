@@ -39,6 +39,11 @@ const ICONS = {
   checked: { ios: 'checkmark.circle.fill', android: 'check_circle' },
   unchecked: { ios: 'circle', android: 'radio_button_unchecked' },
   warning: { ios: 'exclamationmark.triangle', android: 'warning' },
+  company: { ios: 'building.2', android: 'store' },
+  backup: { ios: 'square.and.arrow.down', android: 'save' },
+  restore: { ios: 'clock.arrow.circlepath', android: 'settings_backup_restore' },
+  undo: { ios: 'arrow.uturn.backward', android: 'undo' },
+  import: { ios: 'person.crop.circle.badge.plus', android: 'person_add' },
 } satisfies Record<string, SymbolViewProps['name']>;
 
 export type IconName = keyof typeof ICONS;
@@ -71,13 +76,17 @@ export function Button({
 }: Omit<PressableProps, 'style' | 'children'> & {
   title: string;
   icon?: IconName;
-  variant?: 'primary' | 'soft' | 'danger';
+  variant?: 'primary' | 'soft' | 'success' | 'danger';
   busy?: boolean;
   grow?: boolean;
 }) {
   const theme = useTheme();
-  const color = { primary: theme.onTint, soft: theme.tint, danger: theme.danger }[variant];
-  const background = { primary: theme.tint, soft: theme.tintSoft, danger: 'transparent' }[variant];
+  const [color, background] = {
+    primary: [theme.onTint, theme.tint],
+    soft: [theme.tint, theme.tintSoft],
+    success: [theme.success, theme.successSoft],
+    danger: [theme.danger, theme.dangerSoft],
+  }[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -147,15 +156,21 @@ export function Divider() {
   return <View style={{ height: 1, backgroundColor: useTheme().border }} />;
 }
 
-/** A label on the left with a value, or a tappable row when onPress is given. */
+/**
+ * A label on the left with a value, or a tappable row when onPress is given.
+ * An `action` runs something here, so it is tinted and has no arrow to another screen.
+ */
 export function Row({
-  label, hint, value, valueColor, onPress, destructive, disabled,
+  icon, label, hint, hintColor, value, valueColor, onPress, action, destructive, disabled,
 }: {
+  icon?: IconName;
   label: string;
   hint?: string;
+  hintColor?: string;
   value?: string;
   valueColor?: string;
   onPress?: () => void;
+  action?: boolean;
   destructive?: boolean;
   disabled?: boolean;
 }) {
@@ -170,9 +185,10 @@ export function Row({
         paddingHorizontal: Spacing.four, paddingVertical: Spacing.three,
         backgroundColor: pressed ? theme.pressed : undefined, opacity: disabled ? 0.5 : 1,
       })}>
+      {icon && <Icon name={icon} />}
       <View style={{ flex: 1, gap: 2 }}>
-        <AppText color={destructive ? theme.danger : undefined}>{label}</AppText>
-        {!!hint && <AppText type="small" color={theme.textSecondary}>{hint}</AppText>}
+        <AppText color={destructive ? theme.danger : action ? theme.tint : undefined}>{label}</AppText>
+        {!!hint && <AppText type="small" color={hintColor ?? theme.textSecondary}>{hint}</AppText>}
       </View>
       {value !== undefined && (
         <AppText
@@ -183,7 +199,7 @@ export function Row({
           {value}
         </AppText>
       )}
-      {onPress && !destructive && <Icon name="next" size={14} color={theme.textSecondary} />}
+      {onPress && !action && !destructive && <Icon name="next" size={14} color={theme.textSecondary} />}
     </Pressable>
   );
 }

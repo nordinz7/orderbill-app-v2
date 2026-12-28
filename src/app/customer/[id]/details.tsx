@@ -76,11 +76,12 @@ export default function CustomerDetailsScreen() {
       <Card>
         <Row label={t('totalBilled')} value={formatAmount(customer.billed)} />
         <Divider />
-        <Row label={t('totalPaid')} value={formatAmount(customer.paid)} />
+        <Row label={t('totalPaid')} value={formatAmount(customer.paid)} valueColor={theme.success} />
         <Divider />
         <Row
           label={customer.balance < 0 ? t('advance') : t('balance')}
           value={formatAmount(Math.abs(customer.balance))}
+          valueColor={customer.balance < 0 ? theme.success : undefined}
         />
         {customer.unpriced > 0 && (
           <>

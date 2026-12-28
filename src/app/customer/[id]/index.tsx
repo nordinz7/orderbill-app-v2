@@ -174,7 +174,7 @@ export default function EntriesScreen() {
               <Button grow icon="add" title={t('addOrder')} onPress={() => openForm({ type: 'order' })} />
               <Button
                 grow
-                variant="soft"
+                variant="success"
                 icon="add"
                 title={t('addPayment')}
                 onPress={() => openForm({ type: 'payment' })}

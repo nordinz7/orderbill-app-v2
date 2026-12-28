@@ -152,7 +152,7 @@ function InvoiceRow({ item }: { item: LedgerItem }) {
       <Cell width={COLUMN.quantity} style={NUMBERS}>{entry.quantity ?? ''}</Cell>
       <Cell
         width={COLUMN.amount}
-        color={isUnpriced(entry) ? theme.warning : entry.type === 'payment' ? theme.tint : theme.text}
+        color={isUnpriced(entry) ? theme.warning : entry.type === 'payment' ? theme.success : theme.text}
         style={NUMBERS}>
         {isUnpriced(entry) ? '–' : formatAmount(signedAmount(entry))}
       </Cell>

@@ -14,12 +14,12 @@ export function BalanceText({
   const label = balance > 0 ? t('owes') : balance < 0 ? t('advance') : t('settled');
   return (
     <View style={{ alignItems: large ? 'flex-start' : 'flex-end' }}>
-      <AppText type="small" color={theme.textSecondary}>{label}</AppText>
+      <AppText type="small" color={balance > 0 ? theme.textSecondary : theme.success}>{label}</AppText>
       {balance !== 0 && (
         <AppText
           selectable={large}
           type={large ? 'title' : 'strong'}
-          color={balance < 0 ? theme.tint : theme.text}
+          color={balance < 0 ? theme.success : theme.text}
           style={{ fontVariant: ['tabular-nums'] }}>
           {formatAmount(Math.abs(balance))}
         </AppText>

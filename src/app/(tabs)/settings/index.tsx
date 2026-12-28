@@ -1,5 +1,4 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
-import Constants from 'expo-constants';
 import { Stack, router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState, type PropsWithChildren } from 'react';
@@ -8,29 +7,30 @@ import { Alert, ScrollView, View } from 'react-native';
 import { AppText, Card, Divider, Row } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { BackupError, type Backup } from '@/db/backup';
+import { firstEntryCreatedAt } from '@/db/queries';
 import { useAlertError } from '@/hooks/use-alert-error';
-import { notifyDataChanged } from '@/hooks/use-db-query';
+import { notifyDataChanged, useDbQuery } from '@/hooks/use-db-query';
 import { useFormat, useSettings, useUpdateSettings, type ThemeChoice } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
+import { useVersion } from '@/hooks/use-version';
 import type { Language } from '@/i18n/strings';
 import {
   canUndoRestore, pickBackup, replaceWithBackup, shareBackup, undoRestore,
 } from '@/lib/backup-files';
 import { toDateString } from '@/lib/dates';
+import { isBackupDue } from '@/lib/ledger';
 
 const THEMES: ThemeChoice[] = ['system', 'light', 'dark'];
 const LANGUAGES: Language[] = ['en', 'ta'];
-/** Such as "1.0.0 (c783b1a)". The commit is added in app.config.js. */
-const VERSION = [
-  Constants.expoConfig?.version ?? '–',
-  Constants.expoConfig?.extra?.commit && `(${Constants.expoConfig.extra.commit})`,
-].filter(Boolean).join(' ');
 
 export default function SettingsScreen() {
   const db = useSQLiteContext();
   const theme = useTheme();
   const { t, date } = useFormat();
   const settings = useSettings();
+  const version = useVersion();
+  const { data: firstEntry } = useDbQuery(firstEntryCreatedAt);
+  const backupDue = isBackupDue(settings.last_backup_at || null, firstEntry ?? null, new Date());
   const updateSettings = useUpdateSettings();
   const alertError = useAlertError();
   const [busy, setBusy] = useState(false);
@@ -114,6 +114,56 @@ export default function SettingsScreen() {
           width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center',
           padding: Spacing.four, gap: Spacing.five,
         }}>
+        <Card>
+          <Row
+            icon="company"
+            label={t('company')}
+            hint={settings.company_name || t('companyHint')}
+            onPress={() => router.push('/company')}
+          />
+        </Card>
+        <Section title={t('data')}>
+          <Card>
+            <Row
+              action
+              icon="backup"
+              label={t('backupNow')}
+              hint={
+                settings.last_backup_at
+                  ? t('lastBackup', {
+                      date: date(toDateString(new Date(settings.last_backup_at)), true),
+                    })
+                  : t('neverBackedUp')
+              }
+              hintColor={backupDue ? theme.warning : undefined}
+              disabled={busy}
+              onPress={backUp}
+            />
+            <Divider />
+            <Row action icon="restore" label={t('restore')} disabled={busy} onPress={restore} />
+            {undoAvailable && (
+              <>
+                <Divider />
+                <Row action icon="undo" label={t('undoRestore')} disabled={busy} onPress={confirmUndo} />
+              </>
+            )}
+          </Card>
+        </Section>
+        <Section title={t('customers')}>
+          <Card>
+            <Row
+              icon="import"
+              label={t('importContacts')}
+              onPress={() => router.push('/import-contacts')}
+            />
+            <Divider />
+            <Row
+              icon="delete"
+              label={t('deletedCustomers')}
+              onPress={() => router.push('/deleted-customers')}
+            />
+          </Card>
+        </Section>
         <Section title={t('language')}>
           <SegmentedControl
             values={['English', 'தமிழ்']}
@@ -130,47 +180,9 @@ export default function SettingsScreen() {
             onChange={(event) => change({ theme: THEMES[event.nativeEvent.selectedSegmentIndex] })}
           />
         </Section>
-        <Section title={t('data')}>
-          <Card>
-            <Row
-              label={t('backupNow')}
-              hint={
-                settings.last_backup_at
-                  ? t('lastBackup', {
-                      date: date(toDateString(new Date(settings.last_backup_at)), true),
-                    })
-                  : t('neverBackedUp')
-              }
-              disabled={busy}
-              onPress={backUp}
-            />
-            <Divider />
-            <Row label={t('restore')} disabled={busy} onPress={restore} />
-            {undoAvailable && (
-              <>
-                <Divider />
-                <Row label={t('undoRestore')} disabled={busy} onPress={confirmUndo} />
-              </>
-            )}
-          </Card>
-        </Section>
-        <Card>
-          <Row
-            label={t('company')}
-            hint={settings.company_name || t('companyHint')}
-            onPress={() => router.push('/company')}
-          />
-          <Divider />
-          <Row
-            label={t('importContacts')}
-            hint={t('importContactsHint')}
-            onPress={() => router.push('/import-contacts')}
-          />
-          <Divider />
-          <Row label={t('deletedCustomers')} onPress={() => router.push('/deleted-customers')} />
-          <Divider />
-          <Row label={t('version')} value={VERSION} />
-        </Card>
+        <AppText selectable type="small" color={theme.textSecondary} style={{ textAlign: 'center' }}>
+          {`${t('version')} ${version}`}
+        </AppText>
       </ScrollView>
       <Stack.Screen options={{ title: t('settings') }} />
     </>
