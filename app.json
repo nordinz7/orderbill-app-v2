@@ -18,9 +18,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "blockedPermissions": [
-        "android.permission.WRITE_CONTACTS"
-      ]
+      "blockedPermissions": ["android.permission.WRITE_CONTACTS"],
+      "package": "com.nordinopenlabs.orderbillv2"
     },
     "plugins": [
       "expo-router",
@@ -45,10 +44,7 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "platforms": [
-      "ios",
-      "android"
-    ],
+    "platforms": ["ios", "android"],
     "extra": {
       "eas": {
         "projectId": "28bd9f5b-6167-41cf-b1e0-49138a3f4089"
