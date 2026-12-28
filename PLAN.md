@@ -53,16 +53,16 @@ settings
 - entries screen
   - tap the customer name to open customer details
   - table columns: date, description, quantity, amount
-  - balance line between rows after each payment (last one if several in a row)
-  - current balance fixed at the bottom, with count of orders not priced
+  - balance line without a label between rows after each payment (last one if several in a row)
+  - current balance as the last line of the table, with count of orders not priced
   - "Set price" on orders without an amount, and a filter to show only those
   - filter by all, this month, or chosen dates, starting with a "brought forward" line
-  - plus button to add an entry (date defaults to today)
+  - plus button to add an entry (date defaults to today, description to the one set for its type)
   - edit and delete an entry, with undo after deleting
   - scroll to top button for long lists
   - share as invoice image for a chosen date range
     - company details as the header
-    - compact table with the same columns as the entries table, and light balance lines without a label
+    - compact table with the same columns as the entries table, and light balance lines
     - only the balance due at the bottom
     - split into several images after 25 rows
     - warn if the range has orders not priced
@@ -78,6 +78,7 @@ Most important first.
 - company details (name, country, address, phone)
   - country decides the currency and the usual phone prefix
 - currency is shown only on the final amount of an invoice
+- default descriptions for order, payment and opening, filled in on new entries
 - backup: export through the share sheet, show last backup date, remind weekly
 - restore: replaces everything, after a warning and an automatic backup of current data
 - import customers from contacts

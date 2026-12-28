@@ -18,6 +18,9 @@ const DEFAULTS = {
   company_address: '',
   company_phone: '',
   country: DEFAULT_COUNTRY as CountryCode,
+  order_description: '',
+  payment_description: '',
+  opening_description: '',
   last_backup_at: '',
 };
 

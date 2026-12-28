@@ -4,8 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { FlatList, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BalanceText } from '@/components/balance-text';
-import { LedgerHeader, LedgerRow } from '@/components/ledger-table';
+import { LedgerHeader, LedgerRow, LedgerTotal } from '@/components/ledger-table';
 import { RangeFilter } from '@/components/range-filter';
 import { AppText, Button, Chip, EmptyState, IconButton, LoadState } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
@@ -43,9 +42,10 @@ export default function EntriesScreen() {
   const customer = data?.customer;
   const entries = data?.entries ?? [];
   const showUnpriced = onlyUnpriced && !!customer?.unpriced;
+  const ledger = buildLedger(entries, range);
   const items: LedgerItem[] = showUnpriced
     ? entries.filter(isUnpriced).map((entry) => ({ kind: 'entry', key: `entry-${entry.id}`, entry }))
-    : buildLedger(entries, range).items;
+    : ledger.items;
 
   const openForm = (params: { id?: number; type?: EntryType; focus?: 'amount' }) => {
     if (params.id === undefined) stickToEnd.current = true;
@@ -131,6 +131,11 @@ export default function EntriesScreen() {
           onContentSizeChange={() => {
             if (stickToEnd.current) list.current?.scrollToEnd({ animated: false });
           }}
+          ListFooterComponent={
+            items.length > 0 && !showUnpriced ? (
+              <LedgerTotal balance={ledger.balance} unpriced={ledger.unpriced} theme={theme} />
+            ) : undefined
+          }
           ListEmptyComponent={
             !data ? (
               <LoadState error={error} />
@@ -163,23 +168,18 @@ export default function EntriesScreen() {
           <UndoBar customerId={customerId} />
           <View
             style={{
-              gap: Spacing.three, padding: Spacing.four,
-              paddingBottom: insets.bottom + Spacing.three,
+              flexDirection: 'row', gap: Spacing.three, padding: Spacing.three,
+              paddingHorizontal: Spacing.four, paddingBottom: insets.bottom + Spacing.three,
               backgroundColor: theme.card, borderTopWidth: 1, borderColor: theme.border,
             }}>
-            {customer && (
-              <BalanceText large balance={customer.balance} unpriced={customer.unpriced} />
-            )}
-            <View style={{ flexDirection: 'row', gap: Spacing.three }}>
-              <Button grow icon="add" title={t('addOrder')} onPress={() => openForm({ type: 'order' })} />
-              <Button
-                grow
-                variant="success"
-                icon="add"
-                title={t('addPayment')}
-                onPress={() => openForm({ type: 'payment' })}
-              />
-            </View>
+            <Button grow icon="add" title={t('addOrder')} onPress={() => openForm({ type: 'order' })} />
+            <Button
+              grow
+              variant="success"
+              icon="add"
+              title={t('addPayment')}
+              onPress={() => openForm({ type: 'payment' })}
+            />
           </View>
         </View>
       </View>

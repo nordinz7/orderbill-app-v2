@@ -14,7 +14,7 @@ import type { Database } from '@/db/schema';
 import { useAlertError } from '@/hooks/use-alert-error';
 import { notifyDataChanged, useDbQuery } from '@/hooks/use-db-query';
 import { setDeletedEntry } from '@/hooks/use-deleted-entry';
-import { useFormat } from '@/hooks/use-settings';
+import { useFormat, useSettings } from '@/hooks/use-settings';
 import { today } from '@/lib/dates';
 import { amountToInput, parseAmount, parseQuantity } from '@/lib/money';
 
@@ -66,9 +66,15 @@ function EntryForm({
   const db = useSQLiteContext();
   const { t } = useFormat();
   const alertError = useAlertError();
+  const settings = useSettings();
+  const defaults: Record<EntryType, string> = {
+    order: settings.order_description,
+    payment: settings.payment_description,
+    opening: settings.opening_description,
+  };
   const [type, setType] = useState<EntryType>(entry?.type ?? initialType);
   const [date, setDate] = useState(entry?.date ?? today());
-  const [description, setDescription] = useState(entry?.description ?? '');
+  const [description, setDescription] = useState(entry ? (entry.description ?? '') : defaults[type]);
   const [quantity, setQuantity] = useState(entry?.quantity?.toString() ?? '');
   const [amount, setAmount] = useState(amountToInput(entry?.amount ?? null));
   const [submitted, setSubmitted] = useState(false);
@@ -87,6 +93,12 @@ function EntryForm({
       : parsedAmount === null && !priceLater
         ? t('amountRequired')
         : undefined;
+
+  const chooseType = (next: EntryType) => {
+    setType(next);
+    // Follow the type, unless something else was typed.
+    if (!entry && description === defaults[type]) setDescription(defaults[next]);
+  };
 
   const save = async () => {
     setSubmitted(true);
@@ -127,7 +139,7 @@ function EntryForm({
       <SegmentedControl
         values={TYPES.map((value) => t(value))}
         selectedIndex={TYPES.indexOf(type)}
-        onChange={(event) => setType(TYPES[event.nativeEvent.selectedSegmentIndex])}
+        onChange={(event) => chooseType(TYPES[event.nativeEvent.selectedSegmentIndex])}
       />
       {isOrder && (
         <Field

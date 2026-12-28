@@ -7,18 +7,17 @@ import { formatAmount } from '@/lib/money';
 
 /** "Owes RM 50.00", "Advance RM 20.00" or "Nothing owed", plus the orders not priced. */
 export function BalanceText({
-  balance, unpriced, large,
-}: { balance: number; unpriced: number; large?: boolean }) {
+  balance, unpriced,
+}: { balance: number; unpriced: number }) {
   const theme = useTheme();
   const { t } = useFormat();
   const label = balance > 0 ? t('owes') : balance < 0 ? t('advance') : t('settled');
   return (
-    <View style={{ alignItems: large ? 'flex-start' : 'flex-end' }}>
+    <View style={{ alignItems: 'flex-end' }}>
       <AppText type="small" color={balance > 0 ? theme.textSecondary : theme.success}>{label}</AppText>
       {balance !== 0 && (
         <AppText
-          selectable={large}
-          type={large ? 'title' : 'strong'}
+          type="strong"
           color={balance < 0 ? theme.success : theme.text}
           style={{ fontVariant: ['tabular-nums'] }}>
           {formatAmount(Math.abs(balance))}

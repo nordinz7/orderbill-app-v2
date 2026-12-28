@@ -40,6 +40,7 @@ const ICONS = {
   unchecked: { ios: 'circle', android: 'radio_button_unchecked' },
   warning: { ios: 'exclamationmark.triangle', android: 'warning' },
   company: { ios: 'building.2', android: 'store' },
+  description: { ios: 'text.alignleft', android: 'notes' },
   backup: { ios: 'square.and.arrow.down', android: 'save' },
   restore: { ios: 'clock.arrow.circlepath', android: 'settings_backup_restore' },
   undo: { ios: 'arrow.uturn.backward', android: 'undo' },

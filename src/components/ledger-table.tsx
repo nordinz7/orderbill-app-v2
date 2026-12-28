@@ -37,6 +37,11 @@ export function LedgerRow({
   const { t, date } = useFormat();
 
   if (item.kind !== 'entry') {
+    // A balance between entries is only the amount, to keep the table quiet.
+    const label = [
+      item.kind === 'forward' && t('broughtForward'),
+      item.unpriced > 0 && t('notPriced', { n: item.unpriced }),
+    ].filter(Boolean).join(' · ');
     return (
       <View
         style={{
@@ -45,8 +50,7 @@ export function LedgerRow({
           borderBottomWidth: 1, borderColor: theme.border, backgroundColor: theme.background,
         }}>
         <AppText type="small" color={theme.textSecondary} style={{ flexShrink: 1 }}>
-          {t(item.kind === 'forward' ? 'broughtForward' : 'balance')}
-          {item.unpriced > 0 && ` (${t('notPriced', { n: item.unpriced })})`}
+          {label}
         </AppText>
         <AppText type="small" color={theme.textSecondary} style={NUMBERS}>
           {formatAmount(item.balance)}
@@ -100,5 +104,40 @@ export function LedgerRow({
         )}
       </View>
     </Pressable>
+  );
+}
+
+/** The last line of the table: what is owed after the entries above it. */
+export function LedgerTotal({
+  balance, unpriced, theme,
+}: { balance: number; unpriced: number; theme: Theme }) {
+  const { t } = useFormat();
+  const color = balance > 0 ? theme.text : theme.success;
+  return (
+    <View
+      style={{
+        paddingHorizontal: Spacing.four, paddingVertical: Spacing.three,
+        borderBottomWidth: 1, borderColor: theme.border, backgroundColor: theme.card,
+      }}>
+      <View
+        style={{
+          flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between',
+          gap: Spacing.three,
+        }}>
+        <AppText type="strong" color={color} style={{ flexShrink: 1 }}>
+          {t(balance > 0 ? 'owes' : balance < 0 ? 'advance' : 'settled')}
+        </AppText>
+        {balance !== 0 && (
+          <AppText selectable type="title" color={color} style={NUMBERS}>
+            {formatAmount(Math.abs(balance))}
+          </AppText>
+        )}
+      </View>
+      {unpriced > 0 && (
+        <AppText type="smallStrong" color={theme.warning} style={{ textAlign: 'right' }}>
+          {t('notPriced', { n: unpriced })}
+        </AppText>
+      )}
+    </View>
   );
 }

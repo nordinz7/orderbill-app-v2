@@ -121,6 +121,13 @@ export default function SettingsScreen() {
             hint={settings.company_name || t('companyHint')}
             onPress={() => router.push('/company')}
           />
+          <Divider />
+          <Row
+            icon="description"
+            label={t('defaultDescriptions')}
+            hint={t('defaultDescriptionsHint')}
+            onPress={() => router.push('/default-descriptions')}
+          />
         </Card>
         <Section title={t('data')}>
           <Card>

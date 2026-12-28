@@ -43,7 +43,7 @@ export function buildLedger(entries: Entry[], range: DateRange): Ledger {
     if (isUnpriced(entry)) unpriced += 1;
     if (entry.type === 'payment') {
       const next = inside[index + 1];
-      // The fixed total already shows the balance after the very last entry.
+      // The total below the table already shows the balance after the very last entry.
       if (next && next.type !== 'payment') {
         items.push({ kind: 'balance', key: `balance-${entry.id}`, balance, unpriced });
       }
