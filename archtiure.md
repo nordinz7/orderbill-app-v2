@@ -1,0 +1,83 @@
+# Orderbill
+
+Offline mobile app for a small business to track orders, billing and payments. All data stays on the phone.
+
+## Database (SQLite)
+
+customers
+- id
+- name
+- phone
+- address
+- created_at
+- updated_at
+- deleted_at (soft delete)
+
+entries
+- id
+- customer_id (foreign key to customers)
+- type (opening, order, payment)
+- date (YYYY-MM-DD)
+- description (optional)
+- quantity (required for order, empty for others; decimals allowed)
+- amount (cents; required for opening and payment, empty on an order = not priced yet)
+- created_at
+- updated_at
+- deleted_at (soft delete)
+
+settings
+- key (primary key)
+- value
+
+### Rules
+
+- Balance = opening + priced orders - payments, ignoring deleted rows. Always calculated, never stored.
+- Payments are saved as positive amounts and only displayed with a minus sign.
+- An empty amount means "not priced yet". 0 means free.
+- One opening entry per customer. It can be negative if they paid in advance.
+- Orders have one flat amount. There is no rate.
+- Entries are sorted by date, then id.
+
+## 1. Main tab
+
+- customer list
+  - outstanding balance on each customer
+  - plus button to add a customer
+  - search by name or phone
+  - edit button on each customer
+  - tap a customer to open their entries
+- entries screen
+  - tap the customer name to open customer details
+  - table columns: date, description, quantity, amount
+  - balance line between rows after each payment (last one if several in a row)
+  - current balance fixed at the bottom, with count of orders not priced
+  - "Set price" on orders without an amount, and a filter to show only those
+  - filter by date range, starting with a "brought forward" line
+  - plus button to add an entry (date defaults to today)
+  - edit and delete an entry, with undo after deleting
+  - scroll to top button for long lists
+  - share as invoice image for a chosen date range
+    - same layout as the entries table
+    - split into several images after 25 rows
+    - warn if the range has orders not priced
+- customer details
+  - name, phone, address
+  - total billed, total paid, outstanding balance, orders not priced
+  - delete customer, with a warning if they still owe money
+
+## 2. Settings tab
+
+- dark mode
+- language: English / Tamil
+- company details (name, address, phone, currency)
+- backup: export through the share sheet, show last backup date, remind weekly
+- restore: replaces everything, after a warning and an automatic backup of current data
+- deleted customers: view and restore
+- app version
+
+Backup files carry a schema version so old backups can still be restored.
+
+## Later, if needed
+
+- bills table and entries.bill_id, for one amount covering several orders
+- adjustment entry type, for discounts and returns
