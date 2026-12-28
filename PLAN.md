@@ -87,6 +87,11 @@ Most important first.
 - language: English / Tamil
 - dark mode
 - app version, with the git commit it was built from
+  - five quick taps turn on developer mode until the app restarts
+- developer screen, only in developer mode
+  - load sample data: a test company in India and 3 customers with one to two years of entries; the last restore undo brings the old data back
+  - clean database: removes deleted customers and entries for good
+  - wipe everything: records, settings and the undo copy, after two warnings
 
 Backup files carry a schema version so old backups can still be restored.
 

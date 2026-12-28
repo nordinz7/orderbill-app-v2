@@ -22,6 +22,8 @@ const DEFAULTS = {
   payment_description: '',
   opening_description: '',
   last_backup_at: '',
+  /** Not empty while the records are the sample ones. */
+  sample_data: '',
 };
 
 export type Settings = typeof DEFAULTS;

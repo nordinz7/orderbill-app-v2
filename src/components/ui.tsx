@@ -45,6 +45,9 @@ const ICONS = {
   restore: { ios: 'clock.arrow.circlepath', android: 'settings_backup_restore' },
   undo: { ios: 'arrow.uturn.backward', android: 'undo' },
   import: { ios: 'person.crop.circle.badge.plus', android: 'person_add' },
+  developer: { ios: 'hammer', android: 'build' },
+  sample: { ios: 'tray.and.arrow.down', android: 'dataset' },
+  clean: { ios: 'sparkles', android: 'cleaning_services' },
 } satisfies Record<string, SymbolViewProps['name']>;
 
 export type IconName = keyof typeof ICONS;

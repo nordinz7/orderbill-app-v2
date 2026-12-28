@@ -1,7 +1,7 @@
 import { SegmentedControl } from '@expo/ui/community/segmented-control';
-import { Stack, router } from 'expo-router';
+import { Stack, router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState, type PropsWithChildren } from 'react';
+import { useCallback, useState, type PropsWithChildren } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 
 import { AppText, Card, Divider, Row } from '@/components/ui';
@@ -10,6 +10,7 @@ import { BackupError, type Backup } from '@/db/backup';
 import { firstEntryCreatedAt } from '@/db/queries';
 import { useAlertError } from '@/hooks/use-alert-error';
 import { notifyDataChanged, useDbQuery } from '@/hooks/use-db-query';
+import { useDeveloperMode, useDeveloperTaps } from '@/hooks/use-developer-mode';
 import { useFormat, useSettings, useUpdateSettings, type ThemeChoice } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
 import { useVersion } from '@/hooks/use-version';
@@ -35,6 +36,11 @@ export default function SettingsScreen() {
   const alertError = useAlertError();
   const [busy, setBusy] = useState(false);
   const [undoAvailable, setUndoAvailable] = useState(canUndoRestore);
+  const developerMode = useDeveloperMode();
+  const onVersionTap = useDeveloperTaps(() => Alert.alert(t('developerOn'), t('developerOnHint')));
+
+  // The developer screen can add or remove the undo copy.
+  useFocusEffect(useCallback(() => setUndoAvailable(canUndoRestore()), []));
 
   /** Runs one job at a time and reports any failure. */
   const attempt = async (job: () => Promise<void>) => {
@@ -187,7 +193,18 @@ export default function SettingsScreen() {
             onChange={(event) => change({ theme: THEMES[event.nativeEvent.selectedSegmentIndex] })}
           />
         </Section>
-        <AppText selectable type="small" color={theme.textSecondary} style={{ textAlign: 'center' }}>
+        {developerMode && (
+          <Card>
+            <Row icon="developer" label={t('developer')} onPress={() => router.push('/developer')} />
+          </Card>
+        )}
+        {/* Not selectable, because text selection can swallow the taps. */}
+        <AppText
+          type="small"
+          color={theme.textSecondary}
+          suppressHighlighting
+          onPress={onVersionTap}
+          style={{ textAlign: 'center', paddingVertical: Spacing.three }}>
           {`${t('version')} ${version}`}
         </AppText>
       </ScrollView>
