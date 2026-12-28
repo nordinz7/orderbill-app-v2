@@ -57,11 +57,13 @@ settings
   - balance line without a label between rows after each payment (last one if several in a row)
   - current balance as the last line of the table, with count of orders not priced
   - "Set price" on orders without an amount, and a filter to show only those
-  - filter by all, this month, or chosen dates, starting with a "brought forward" line
+  - starts from the last payment, or shows all if nothing was paid; pulling down adds the entries back to the payment before
+  - filter by since last payment, this month, or chosen dates, starting with a "brought forward" line
   - plus button to add an entry (date defaults to today, description to the one set for its type)
   - edit and delete an entry, with undo after deleting
-  - scroll to top button for long lists
+  - scroll to top and bottom buttons for long lists, also on the invoice
   - share as invoice image for a chosen date range
+    - starts with the dates chosen on the entries screen, and pulls down for more the same way
     - company details as the header
     - compact table with the same columns as the entries table, and light balance lines
     - only the balance due at the bottom

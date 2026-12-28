@@ -16,6 +16,8 @@ export function fromDateString(value: string): Date {
 
 export const today = () => toDateString(new Date());
 
+export const since = (from: string): DateRange => ({ from, to: null });
+
 /** offset 0 is this month, -1 is last month. */
 export function monthRange(offset: number, now = new Date()): DateRange {
   const year = now.getFullYear();

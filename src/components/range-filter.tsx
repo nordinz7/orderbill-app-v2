@@ -5,28 +5,40 @@ import { DateField } from '@/components/date-field';
 import { Chip } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useFormat } from '@/hooks/use-settings';
-import { ALL_DATES, monthRange, today, type DateRange } from '@/lib/dates';
+import { ALL_DATES, monthRange, since, today, type DateRange } from '@/lib/dates';
 
-const PRESETS = ['all', 'thisMonth', 'chooseDates'] as const;
+const PRESETS = ['sinceLastPayment', 'thisMonth', 'chooseDates'] as const;
 type Preset = (typeof PRESETS)[number];
 
 const same = (a: DateRange, b: DateRange) => a.from === b.from && a.to === b.to;
 
-function presetOf(range: DateRange): Preset {
-  if (same(range, ALL_DATES)) return 'all';
+function presetOf(range: DateRange, lastPayment: string | null): Preset | null {
+  if (lastPayment && same(range, since(lastPayment))) return 'sinceLastPayment';
   if (same(range, monthRange(0))) return 'thisMonth';
-  return 'chooseDates';
+  return range.from && range.to ? 'chooseDates' : null;
 }
 
+/**
+ * Offers "Since last payment" only when given the date of one. Tapping the selected filter again
+ * goes back to that, or to all dates without one.
+ */
 export function RangeFilter({
-  range, onChange, children,
-}: { range: DateRange; onChange: (range: DateRange) => void; children?: ReactNode }) {
+  range, onChange, lastPayment = null, children,
+}: {
+  range: DateRange;
+  onChange: (range: DateRange) => void;
+  lastPayment?: string | null;
+  children?: ReactNode;
+}) {
   const { t } = useFormat();
-  const [preset, setPreset] = useState<Preset>(() => presetOf(range));
+  // Keeps the date fields open while the chosen dates happen to match another filter.
+  const [choosing, setChoosing] = useState(false);
+  const preset = choosing ? 'chooseDates' : presetOf(range, lastPayment);
 
-  const choose = (next: Preset) => {
-    setPreset(next);
-    if (next === 'all') onChange(ALL_DATES);
+  const choose = (key: Preset) => {
+    const next = key === preset ? 'sinceLastPayment' : key;
+    setChoosing(next === 'chooseDates');
+    if (next === 'sinceLastPayment') onChange(lastPayment ? since(lastPayment) : ALL_DATES);
     if (next === 'thisMonth') onChange(monthRange(0));
     if (next === 'chooseDates') {
       onChange({ from: range.from ?? monthRange(0).from, to: range.to ?? today() });
@@ -40,7 +52,7 @@ export function RangeFilter({
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: Spacing.two, paddingHorizontal: Spacing.four }}>
         {children}
-        {PRESETS.map((key) => (
+        {PRESETS.filter((key) => key !== 'sinceLastPayment' || lastPayment).map((key) => (
           <Chip key={key} title={t(key)} selected={preset === key} onPress={() => choose(key)} />
         ))}
       </ScrollView>

@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test';
 
 import type { Entry } from '../src/db/queries';
 import { months } from '../src/i18n/strings';
-import { formatDate, monthRange } from '../src/lib/dates';
-import { buildLedger, isBackupDue, paginate } from '../src/lib/ledger';
+import { formatDate, monthRange, since } from '../src/lib/dates';
+import { buildLedger, extendBack, isBackupDue, lastPaymentDate, paginate } from '../src/lib/ledger';
 import { amountToInput, formatMoney, parseAmount, parseQuantity } from '../src/lib/money';
 
 const make = (id: number, type: Entry['type'], day: number, amount: number | null) =>
@@ -72,4 +72,30 @@ test('dates show a short year only outside the current year', () => {
   expect(formatDate('2025-11-28', months.en, false, now)).toBe('28 Nov ’25');
   expect(formatDate('2027-01-02', months.en, false, now)).toBe('2 Jan ’27');
   expect(formatDate('2026-11-28', months.en, true, now)).toBe('28 Nov 2026');
+});
+
+test('an invoice since the last payment brings the earlier balance forward', () => {
+  const rows = [
+    make(1, 'order', 1, 10000), make(2, 'payment', 2, 4000),
+    make(3, 'order', 3, 2000), make(4, 'payment', 5, 5000), make(5, 'order', 8, 1000),
+  ];
+  expect(lastPaymentDate(rows)).toBe('2026-12-05');
+  const { items, balance } = buildLedger(rows, since('2026-12-05'));
+  expect(items.map((item) => item.key)).toEqual(['forward', 'entry-4', 'balance-4', 'entry-5']);
+  expect(items[0]).toMatchObject({ balance: 8000 });
+  expect(balance).toBe(4000);
+  expect(lastPaymentDate([rows[0]])).toBeNull();
+});
+
+test('an invoice extends back one payment at a time, then to the first entry', () => {
+  const rows = [
+    make(1, 'order', 1, 10000), make(2, 'payment', 2, 4000),
+    make(3, 'order', 3, 2000), make(4, 'payment', 5, 5000), make(5, 'order', 8, 1000),
+  ];
+  const second = extendBack(rows, since('2026-12-05'));
+  expect(second).toEqual(since('2026-12-02'));
+  const all = extendBack(rows, second!);
+  expect(all).toEqual({ from: null, to: null });
+  expect(extendBack(rows, all!)).toBeNull();
+  expect(extendBack(rows, since('2026-12-01'))).toBeNull();
 });

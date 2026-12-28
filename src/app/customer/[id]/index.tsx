@@ -1,11 +1,12 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useRef, useState } from 'react';
-import { FlatList, Pressable, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LedgerHeader, LedgerRow, LedgerTotal } from '@/components/ledger-table';
 import { RangeFilter } from '@/components/range-filter';
+import { ScrollButtons, useScrollEdges } from '@/components/scroll-buttons';
 import { AppText, Button, Chip, EmptyState, IconButton, LoadState } from '@/components/ui';
 import { MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { getCustomer, listEntries, setEntryDeleted, type EntryType } from '@/db/queries';
@@ -13,9 +14,9 @@ import type { Database } from '@/db/schema';
 import { useAlertError } from '@/hooks/use-alert-error';
 import { notifyDataChanged, useDbQuery } from '@/hooks/use-db-query';
 import { setDeletedEntry, useDeletedEntry } from '@/hooks/use-deleted-entry';
+import { useLedgerRange } from '@/hooks/use-ledger-range';
 import { useFormat } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
-import { ALL_DATES, type DateRange } from '@/lib/dates';
 import { buildLedger, isUnpriced, type LedgerItem } from '@/lib/ledger';
 
 export default function EntriesScreen() {
@@ -32,16 +33,19 @@ export default function EntriesScreen() {
   );
   const { data, error } = useDbQuery(run);
 
-  const [range, setRange] = useState<DateRange>(ALL_DATES);
   const [onlyUnpriced, setOnlyUnpriced] = useState(false);
-  const [showTop, setShowTop] = useState(false);
+  const { far, onScroll, onLayout, onContentHeight } = useScrollEdges();
   const list = useRef<FlatList<LedgerItem>>(null);
   // Newest entries are at the bottom, so stay there until the person scrolls away.
   const stickToEnd = useRef(true);
 
   const customer = data?.customer;
   const entries = data?.entries ?? [];
+  const {
+    range, setRange, chosenRange, lastPayment, hasEarlier, addEarlier,
+  } = useLedgerRange(entries);
   const showUnpriced = onlyUnpriced && !!customer?.unpriced;
+  const canPull = hasEarlier && !showUnpriced;
   const ledger = buildLedger(entries, range);
   const items: LedgerItem[] = showUnpriced
     ? entries.filter(isUnpriced).map((entry) => ({ kind: 'entry', key: `entry-${entry.id}`, entry }))
@@ -75,7 +79,7 @@ export default function EntriesScreen() {
                 onPress={() =>
                   router.push({
                     pathname: '/customer/[id]/invoice',
-                    params: { id: customerId, from: range.from ?? '', to: range.to ?? '' },
+                    params: { id: customerId, from: chosenRange?.from ?? '', to: chosenRange?.to ?? '' },
                   })
                 }
               />
@@ -89,6 +93,7 @@ export default function EntriesScreen() {
           <>
             <RangeFilter
               range={range}
+              lastPayment={lastPayment}
               onChange={(next) => {
                 stickToEnd.current = true;
                 setOnlyUnpriced(false);
@@ -106,6 +111,14 @@ export default function EntriesScreen() {
                 />
               )}
             </RangeFilter>
+            {canPull && (
+              <AppText
+                type="small"
+                color={theme.textSecondary}
+                style={{ textAlign: 'center', paddingBottom: Spacing.two }}>
+                {t('pullForEarlier')}
+              </AppText>
+            )}
             <LedgerHeader theme={theme} />
           </>
         )}
@@ -123,12 +136,26 @@ export default function EntriesScreen() {
             />
           )}
           initialNumToRender={20}
+          refreshControl={
+            <RefreshControl
+              refreshing={false}
+              enabled={canPull}
+              tintColor={theme.tint}
+              onRefresh={() => {
+                if (!canPull) return;
+                stickToEnd.current = false;
+                addEarlier();
+              }}
+            />
+          }
           scrollEventThrottle={100}
-          onScroll={(event) => setShowTop(event.nativeEvent.contentOffset.y > 600)}
+          onScroll={onScroll}
+          onLayout={onLayout}
           onScrollBeginDrag={() => {
             stickToEnd.current = false;
           }}
-          onContentSizeChange={() => {
+          onContentSizeChange={(_, height) => {
+            onContentHeight(height, stickToEnd.current);
             if (stickToEnd.current) list.current?.scrollToEnd({ animated: false });
           }}
           ListFooterComponent={
@@ -148,23 +175,19 @@ export default function EntriesScreen() {
         />
 
         <View style={{ position: 'relative' }}>
-          {showTop && (
-            <View
-              style={{
-                position: 'absolute', right: Spacing.four, top: -60, borderRadius: 24,
-                backgroundColor: theme.card, borderWidth: 1, borderColor: theme.border,
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
-              }}>
-              <IconButton
-                icon="up"
-                label={t('scrollTop')}
-                onPress={() => {
-                  stickToEnd.current = false;
-                  list.current?.scrollToOffset({ offset: 0, animated: true });
-                }}
-              />
-            </View>
-          )}
+          <ScrollButtons
+            far={far}
+            bottom="100%"
+            onTop={() => {
+              stickToEnd.current = false;
+              list.current?.scrollToOffset({ offset: 0, animated: true });
+            }}
+            onBottom={() => {
+              // Rows not drawn yet have no height, so keep following the end as they appear.
+              stickToEnd.current = true;
+              list.current?.scrollToEnd({ animated: false });
+            }}
+          />
           <UndoBar customerId={customerId} />
           <View
             style={{

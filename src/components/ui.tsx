@@ -31,6 +31,7 @@ const ICONS = {
   share: { ios: 'square.and.arrow.up', android: 'share' },
   info: { ios: 'info.circle', android: 'info' },
   up: { ios: 'arrow.up', android: 'arrow_upward' },
+  bottom: { ios: 'arrow.down', android: 'arrow_downward' },
   down: { ios: 'chevron.down', android: 'keyboard_arrow_down' },
   next: { ios: 'chevron.right', android: 'chevron_right' },
   people: { ios: 'person.2', android: 'group' },

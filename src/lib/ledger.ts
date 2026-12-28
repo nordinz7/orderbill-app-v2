@@ -23,6 +23,16 @@ export function signedAmount(entry: Pick<Entry, 'type' | 'amount'>): number {
 export const isUnpriced = (entry: Pick<Entry, 'type' | 'amount'>) =>
   entry.type === 'order' && entry.amount === null;
 
+/** Null when nothing was paid yet. Expects entries sorted by date. */
+export const lastPaymentDate = (entries: Pick<Entry, 'type' | 'date'>[]) =>
+  entries.findLast((entry) => entry.type === 'payment')?.date ?? null;
+
+/** Moves the start back to the payment before it, or to the first entry. Null when nothing is earlier. */
+export function extendBack(entries: Entry[], { from, to }: DateRange): DateRange | null {
+  const earlier = from ? entries.filter((entry) => entry.date < from) : [];
+  return earlier.length > 0 ? { from: lastPaymentDate(earlier), to } : null;
+}
+
 /** Expects entries sorted by date, then id. */
 export function buildLedger(entries: Entry[], range: DateRange): Ledger {
   const { from, to } = range;
