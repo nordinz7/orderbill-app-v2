@@ -86,9 +86,13 @@ export function InvoicePage({
         </View>
       </View>
 
-      <View style={{ borderWidth: 1, borderColor: theme.border }}>
-        <View style={{ flexDirection: 'row', backgroundColor: theme.background }}>
-          <Cell strong first width={COLUMN.date}>{t('date')}</Cell>
+      <View
+        style={{
+          gap: 1, paddingBottom: 3, borderWidth: 1, borderColor: theme.border, borderRadius: 6,
+          overflow: 'hidden',
+        }}>
+        <View style={{ flexDirection: 'row', marginBottom: 2, backgroundColor: theme.background }}>
+          <Cell strong width={COLUMN.date}>{t('date')}</Cell>
           <Cell strong>{t('description')}</Cell>
           <Cell strong width={COLUMN.quantity} style={NUMBERS}>{t('qty')}</Cell>
           <Cell strong width={COLUMN.amount} style={NUMBERS}>{t('amount')}</Cell>
@@ -125,7 +129,6 @@ export function InvoicePage({
 
 function InvoiceRow({ item }: { item: LedgerItem }) {
   const { t, date } = useFormat();
-  const row = { flexDirection: 'row', borderTopWidth: 1, borderColor: theme.border } as const;
 
   if (item.kind !== 'entry') {
     // A balance between entries is only the amount, to keep the table quiet.
@@ -134,9 +137,9 @@ function InvoiceRow({ item }: { item: LedgerItem }) {
       item.unpriced > 0 && t('notPriced', { n: item.unpriced }),
     ].filter(Boolean).join(' · ');
     return (
-      <View style={row}>
-        <Cell first color={theme.textSecondary} style={{ textAlign: 'right' }}>{label}</Cell>
-        <Cell first width={COLUMN.amount} color={theme.textSecondary} style={NUMBERS}>
+      <View style={{ flexDirection: 'row' }}>
+        <Cell color={theme.textSecondary} style={{ textAlign: 'right' }}>{label}</Cell>
+        <Cell width={COLUMN.amount} color={theme.textSecondary} style={NUMBERS}>
           {formatAmount(item.balance)}
         </Cell>
       </View>
@@ -149,8 +152,8 @@ function InvoiceRow({ item }: { item: LedgerItem }) {
     ? type
     : entry.type === 'order' ? entry.description : `${type} · ${entry.description}`;
   return (
-    <View style={row}>
-      <Cell first width={COLUMN.date}>{date(entry.date)}</Cell>
+    <View style={{ flexDirection: 'row' }}>
+      <Cell width={COLUMN.date}>{date(entry.date)}</Cell>
       <Cell>{description}</Cell>
       <Cell width={COLUMN.quantity} style={NUMBERS}>{entry.quantity ?? ''}</Cell>
       <Cell
@@ -163,15 +166,12 @@ function InvoiceRow({ item }: { item: LedgerItem }) {
   );
 }
 
-/** One table cell. Fills the space left when it has no width; `first` drops the line before it. */
-function Cell({
-  width, first, style, ...props
-}: InvoiceTextProps & { width?: number; first?: boolean }) {
+/** One table cell. Fills the space left when it has no width. */
+function Cell({ width, style, ...props }: InvoiceTextProps & { width?: number }) {
   return (
     <View
       style={{
         width, flex: width === undefined ? 1 : undefined, paddingHorizontal: 6, paddingVertical: 3,
-        borderLeftWidth: first ? 0 : 1, borderColor: theme.border,
       }}>
       <InvoiceText {...props} style={style} />
     </View>
