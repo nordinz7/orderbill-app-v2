@@ -1,56 +1,99 @@
-# Welcome to your Expo app 👋
+<div align="center">
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+<img src="assets/images/icon.png" alt="Orderbill icon" width="110" />
 
-## Get started
+# Orderbill
 
-1. Install dependencies
+**Track orders, billing and payments for a small business. Works offline, and all data stays on your phone.**
 
-   ```bash
-   npm install
-   ```
+[![Release](https://img.shields.io/github/v/release/nordinz7/orderbill-app-v2?include_prereleases&label=release&logo=github)](https://github.com/nordinz7/orderbill-app-v2/releases)
+[![Last commit](https://img.shields.io/github/last-commit/nordinz7/orderbill-app-v2?logo=github)](https://github.com/nordinz7/orderbill-app-v2/commits/main)
+[![License](https://img.shields.io/github/license/nordinz7/orderbill-app-v2)](LICENSE)
 
-2. Start the app
+![Expo SDK 58](https://img.shields.io/badge/Expo_SDK-58-000020?logo=expo&logoColor=white)
+![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-20232A?logo=react&logoColor=61DAFB)
+![TypeScript 6.0](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
+![SQLite, offline](https://img.shields.io/badge/SQLite-offline-003B57?logo=sqlite&logoColor=white)
+![Android APK](https://img.shields.io/badge/Android-APK-34A853?logo=android&logoColor=white)
 
-   ```bash
-   npx expo start
-   ```
+</div>
 
-In the output, you'll find options to open the app in a
+## Features
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **Customers:** see what each one owes, search by name or phone, and import from contacts
+- **Entries:** record orders and payments, with a running balance and a filter for orders not priced yet
+- **Invoices:** share an invoice as an image for any date range
+- **Backup and restore:** export your data to a file and bring it back later
+- **English and Tamil**, with dark mode
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Install on Android
 
-## Get a fresh project
+1. Open [Releases](https://github.com/nordinz7/orderbill-app-v2/releases) and download the latest `.apk`.
+2. Open the file on your phone, and allow installs from that source if Android asks.
 
-When you're ready, run:
+To upgrade, install the new APK over the old one. **Don't uninstall first:** your records are stored only on the phone, so uninstalling deletes them. Make a backup in Settings before you upgrade.
+
+## Development
+
+You need [Bun](https://bun.sh), the Node version in [.nvmrc](.nvmrc), and the Android SDK. The app doesn't run in Expo Go.
 
 ```bash
-npm run reset-project
+bun install
+bunx expo run:android
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+| Command | What it does |
+| --- | --- |
+| `bun run check` | Typecheck, lint and tests |
+| `bun run doctor` | Check the Expo setup for problems |
+| `bun run build:android` | Build a test APK on EAS |
+| `bun run build:list` | List recent builds |
+| `bun run ota:preview` | Send an over-the-air (OTA) update to test builds |
+| `bun run ota:production` | Send an OTA update to production builds |
 
-### Other setup steps
+Screens are in `src/app`, the database is in `src/db`, and the full spec is in [PLAN.md](PLAN.md).
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Releasing
 
-## Learn more
+GitHub holds the code, version tags and APK downloads. [Expo (EAS)](https://expo.dev) builds the app and delivers OTA updates.
 
-To learn more about developing your project with Expo, look at the following resources:
+### Which kind of release?
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+| What changed | What to do |
+| --- | --- |
+| Only JavaScript, styles or images | Send an OTA update |
+| Native library, Expo SDK, permissions or app icon | Raise `version` in `app.json`, then make a new build and a GitHub release |
 
-## Join the community
+An update only reaches builds with the same channel and the same app version. Raising `version` for native changes keeps updates away from older builds that can't run them.
 
-Join our community of developers creating universal apps.
+### Send an OTA update
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Commit first, so the update can be traced to a commit.
+
+```bash
+bun run check
+bun run ota:preview --message "Fix invoice total"
+```
+
+Close and reopen the app, up to twice, to see the change.
+
+### Publish an APK on GitHub
+
+1. Raise `version` in `app.json` if needed, then commit and push.
+2. Run `bun run check`, then `bun run build:android`.
+3. When the build finishes, download the APK from its page on expo.dev and rename it, for example to `orderbill-1.0.0.apk`.
+4. Create the release on the commit that was built, which the build page also shows:
+
+   ```bash
+   gh release create v1.0.0 ./orderbill-1.0.0.apk \
+     --target <full-commit-sha> \
+     --title "Orderbill 1.0.0" \
+     --generate-notes \
+     --prerelease
+   ```
+
+These APKs use the `preview` channel, so they also receive test updates. That is why the release is marked as a pre-release.
+
+## License
+
+[MIT](LICENSE)
