@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { ComponentProps, Ref } from 'react';
 import { View, type HostInstance, type TextProps } from 'react-native';
 
 import { AppText } from '@/components/ui';
@@ -11,7 +11,7 @@ import { isUnpriced, signedAmount, type Ledger, type LedgerItem } from '@/lib/le
 import { formatAmount, formatMoney } from '@/lib/money';
 
 const theme = Colors.light;
-const COLUMN = { date: 72, quantity: 48, amount: 98 };
+const COLUMN = { date: 72, quantity: 60, amount: 88 };
 const NUMBERS = { textAlign: 'right', fontVariant: ['tabular-nums'] } as const;
 
 /** The picture that gets shared. Always light, whatever the phone's theme is. */
@@ -91,11 +91,15 @@ export function InvoicePage({
           gap: 1, paddingBottom: 3, borderWidth: 1, borderColor: theme.border, borderRadius: 6,
           overflow: 'hidden',
         }}>
-        <View style={{ flexDirection: 'row', marginBottom: 2, backgroundColor: theme.background }}>
-          <Cell strong width={COLUMN.date}>{t('date')}</Cell>
-          <Cell strong>{t('description')}</Cell>
-          <Cell strong width={COLUMN.quantity} style={NUMBERS}>{t('qty')}</Cell>
-          <Cell strong width={COLUMN.amount} style={NUMBERS}>{t('amount')}</Cell>
+        <View
+          style={{
+            flexDirection: 'row', marginBottom: 2, paddingVertical: 4,
+            backgroundColor: theme.background,
+          }}>
+          <HeaderCell width={COLUMN.date}>{t('date')}</HeaderCell>
+          <HeaderCell>{t('description')}</HeaderCell>
+          <HeaderCell width={COLUMN.quantity} style={NUMBERS}>{t('qty')}</HeaderCell>
+          <HeaderCell width={COLUMN.amount} style={NUMBERS}>{t('amount')}</HeaderCell>
         </View>
         {items.map((item) => (
           <InvoiceRow key={item.key} item={item} />
@@ -138,7 +142,7 @@ function InvoiceRow({ item }: { item: LedgerItem }) {
     ].filter(Boolean).join(' · ');
     return (
       <View style={{ flexDirection: 'row' }}>
-        <Cell color={theme.textSecondary} style={{ textAlign: 'right' }}>{label}</Cell>
+        <Cell color={theme.textSecondary}>{label}</Cell>
         <Cell width={COLUMN.amount} color={theme.textSecondary} style={NUMBERS}>
           {formatAmount(item.balance)}
         </Cell>
@@ -147,14 +151,10 @@ function InvoiceRow({ item }: { item: LedgerItem }) {
   }
 
   const { entry } = item;
-  const type = t(entry.type);
-  const description = !entry.description
-    ? type
-    : entry.type === 'order' ? entry.description : `${type} · ${entry.description}`;
   return (
     <View style={{ flexDirection: 'row' }}>
       <Cell width={COLUMN.date}>{date(entry.date)}</Cell>
-      <Cell>{description}</Cell>
+      <Cell>{entry.description || t(entry.type)}</Cell>
       <Cell width={COLUMN.quantity} style={NUMBERS}>{entry.quantity ?? ''}</Cell>
       <Cell
         width={COLUMN.amount}
@@ -164,6 +164,11 @@ function InvoiceRow({ item }: { item: LedgerItem }) {
       </Cell>
     </View>
   );
+}
+
+/** Shrinks to stay on one line, since a long heading would break inside the word. */
+function HeaderCell(props: ComponentProps<typeof Cell>) {
+  return <Cell strong size={14} numberOfLines={1} adjustsFontSizeToFit {...props} />;
 }
 
 /** One table cell. Fills the space left when it has no width. */
