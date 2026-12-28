@@ -5,6 +5,7 @@ Offline mobile app for a small business to track orders, billing and payments. A
 ## Database (SQLite)
 
 customers
+
 - id
 - name
 - phone
@@ -14,6 +15,7 @@ customers
 - deleted_at (soft delete)
 
 entries
+
 - id
 - customer_id (foreign key to customers)
 - type (opening, order, payment)
@@ -26,6 +28,7 @@ entries
 - deleted_at (soft delete)
 
 settings
+
 - key (primary key)
 - value
 
@@ -43,6 +46,7 @@ settings
 - customer list
   - outstanding balance on each customer
   - plus button to add a customer
+  - phone prefix is chosen separately from the number, starting with the company's country
   - search by name or phone
   - edit button on each customer
   - tap a customer to open their entries
@@ -57,7 +61,9 @@ settings
   - edit and delete an entry, with undo after deleting
   - scroll to top button for long lists
   - share as invoice image for a chosen date range
-    - same layout as the entries table
+    - company details as the header
+    - compact table with the same columns as the entries table, and light balance lines
+    - only the balance due at the bottom
     - split into several images after 25 rows
     - warn if the range has orders not priced
 - customer details
@@ -69,8 +75,9 @@ settings
 
 - dark mode
 - language: English / Tamil
-- company details (name, country, address, phone, currency)
-  - country fills in the currency and the phone prefix
+- company details (name, country, address, phone)
+  - country decides the currency and the usual phone prefix
+- currency is shown only on the final amount of an invoice
 - import customers from contacts
   - same phone number, or same name when one has no phone, counts as a duplicate and is not added
 - backup: export through the share sheet, show last backup date, remind weekly

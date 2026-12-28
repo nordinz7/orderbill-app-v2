@@ -11,11 +11,12 @@ import { useAlertError } from '@/hooks/use-alert-error';
 import { notifyDataChanged, useDbQuery } from '@/hooks/use-db-query';
 import { useFormat } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
+import { formatAmount } from '@/lib/money';
 
 export default function CustomerDetailsScreen() {
   const db = useSQLiteContext();
   const theme = useTheme();
-  const { t, money } = useFormat();
+  const { t } = useFormat();
   const alertError = useAlertError();
   const id = Number(useLocalSearchParams<{ id: string }>().id);
   const run = useCallback((database: Database) => getCustomer(database, id), [id]);
@@ -42,7 +43,7 @@ export default function CustomerDetailsScreen() {
   const confirmDelete = () => {
     const hint =
       customer.balance > 0
-        ? t('deleteCustomerOwes', { amount: money(customer.balance) })
+        ? t('deleteCustomerOwes', { amount: formatAmount(customer.balance) })
         : customer.unpriced > 0
           ? t('deleteCustomerUnpriced', { n: customer.unpriced })
           : t('deleteCustomerHint');
@@ -73,13 +74,13 @@ export default function CustomerDetailsScreen() {
         <Row label={t('address')} value={customer.address ?? '–'} />
       </Card>
       <Card>
-        <Row label={t('totalBilled')} value={money(customer.billed)} />
+        <Row label={t('totalBilled')} value={formatAmount(customer.billed)} />
         <Divider />
-        <Row label={t('totalPaid')} value={money(customer.paid)} />
+        <Row label={t('totalPaid')} value={formatAmount(customer.paid)} />
         <Divider />
         <Row
           label={customer.balance < 0 ? t('advance') : t('balance')}
-          value={money(Math.abs(customer.balance))}
+          value={formatAmount(Math.abs(customer.balance))}
         />
         {customer.unpriced > 0 && (
           <>

@@ -9,9 +9,6 @@ export type LedgerItem =
 
 export type Ledger = {
   items: LedgerItem[];
-  /** Totals of the entries inside the range. */
-  billed: number;
-  paid: number;
   /** Balance and orders not priced up to the end of the range, including earlier entries. */
   balance: number;
   unpriced: number;
@@ -36,8 +33,6 @@ export function buildLedger(entries: Entry[], range: DateRange): Ledger {
 
   let balance = before.reduce((sum, entry) => sum + signedAmount(entry), 0);
   let unpriced = before.filter(isUnpriced).length;
-  let billed = 0;
-  let paid = 0;
   const items: LedgerItem[] = [];
 
   if (before.length > 0) items.push({ kind: 'forward', key: 'forward', balance, unpriced });
@@ -46,9 +41,7 @@ export function buildLedger(entries: Entry[], range: DateRange): Ledger {
     items.push({ kind: 'entry', key: `entry-${entry.id}`, entry });
     balance += signedAmount(entry);
     if (isUnpriced(entry)) unpriced += 1;
-    if (entry.type === 'order') billed += entry.amount ?? 0;
     if (entry.type === 'payment') {
-      paid += entry.amount ?? 0;
       const next = inside[index + 1];
       // The fixed total already shows the balance after the very last entry.
       if (next && next.type !== 'payment') {
@@ -57,7 +50,7 @@ export function buildLedger(entries: Entry[], range: DateRange): Ledger {
     }
   });
 
-  return { items, billed, paid, balance, unpriced };
+  return { items, balance, unpriced };
 }
 
 export function paginate<T>(items: T[], size: number): T[][] {

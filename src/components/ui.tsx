@@ -31,6 +31,7 @@ const ICONS = {
   share: { ios: 'square.and.arrow.up', android: 'share' },
   info: { ios: 'info.circle', android: 'info' },
   up: { ios: 'arrow.up', android: 'arrow_upward' },
+  down: { ios: 'chevron.down', android: 'keyboard_arrow_down' },
   next: { ios: 'chevron.right', android: 'chevron_right' },
   people: { ios: 'person.2', android: 'group' },
   receipt: { ios: 'list.bullet.rectangle', android: 'receipt_long' },
@@ -188,8 +189,14 @@ export function Row({
 }
 
 export function Field({
-  label, hint, error, optional, multiline, ...props
-}: TextInputProps & { label: string; hint?: string; error?: string; optional?: boolean }) {
+  label, hint, error, optional, multiline, leading, ...props
+}: TextInputProps & {
+  label: string;
+  hint?: string;
+  error?: string;
+  optional?: boolean;
+  leading?: ReactNode;
+}) {
   const theme = useTheme();
   const { t } = useFormat();
   return (
@@ -200,21 +207,24 @@ export function Field({
           <AppText type="small" color={theme.textSecondary}>{`  ${t('optional')}`}</AppText>
         )}
       </AppText>
-      <TextInput
-        accessibilityLabel={label}
-        placeholderTextColor={theme.textSecondary}
-        selectionColor={theme.tint}
-        multiline={multiline}
-        {...props}
-        style={{
-          minHeight: multiline ? 88 : 52, paddingHorizontal: Spacing.four,
-          paddingVertical: Spacing.three, fontSize: 18, color: theme.text,
-          textAlignVertical: multiline ? 'top' : 'center',
-          backgroundColor: theme.card, borderWidth: 1,
-          borderColor: error ? theme.danger : theme.border,
-          borderRadius: Radius.small, borderCurve: 'continuous',
-        }}
-      />
+      <View style={{ flexDirection: 'row', gap: Spacing.two }}>
+        {leading}
+        <TextInput
+          accessibilityLabel={label}
+          placeholderTextColor={theme.textSecondary}
+          selectionColor={theme.tint}
+          multiline={multiline}
+          {...props}
+          style={{
+            flex: 1, minHeight: multiline ? 88 : 52, paddingHorizontal: Spacing.four,
+            paddingVertical: Spacing.three, fontSize: 18, color: theme.text,
+            textAlignVertical: multiline ? 'top' : 'center',
+            backgroundColor: theme.card, borderWidth: 1,
+            borderColor: error ? theme.danger : theme.border,
+            borderRadius: Radius.small, borderCurve: 'continuous',
+          }}
+        />
+      </View>
       {!!(error || hint) && (
         <AppText
           type="small"

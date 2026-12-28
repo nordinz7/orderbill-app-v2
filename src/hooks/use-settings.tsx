@@ -4,9 +4,8 @@ import { Appearance } from 'react-native';
 
 import { readSettings, writeSetting } from '@/db/queries';
 import { months, strings, type Language, type StringKey } from '@/i18n/strings';
-import { COUNTRIES, DEFAULT_COUNTRY, type CountryCode } from '@/lib/countries';
+import { DEFAULT_COUNTRY, type CountryCode } from '@/lib/countries';
 import { formatDate } from '@/lib/dates';
-import { formatMoney } from '@/lib/money';
 
 import { notifyDataChanged, useDbQuery } from './use-db-query';
 
@@ -19,7 +18,6 @@ const DEFAULTS = {
   company_address: '',
   company_phone: '',
   country: DEFAULT_COUNTRY as CountryCode,
-  currency: COUNTRIES[DEFAULT_COUNTRY].currency as string,
   last_backup_at: '',
 };
 
@@ -53,14 +51,13 @@ export function useUpdateSettings() {
   );
 }
 
-/** Text, dates and money in the chosen language and currency. */
+/** Text and dates in the chosen language. */
 export function useFormat() {
-  const { language, currency } = useSettings();
+  const { language } = useSettings();
   const lang: Language = language === 'ta' ? 'ta' : 'en';
   return {
     t: (key: StringKey, values: Record<string, string | number> = {}) =>
       strings[lang][key].replace(/\{(\w+)\}/g, (_, name: string) => String(values[name] ?? '')),
-    money: (cents: number) => formatMoney(cents, currency),
     date: (value: string, withYear = false) => formatDate(value, months[lang], withYear),
   };
 }

@@ -24,7 +24,7 @@ const shape = (from: string | null, to: string | null) =>
 test('one balance line after the last payment in a row', () => {
   expect(shape(null, null)).toEqual([1, 2, 3, 4, 'balance 5000/0', 5, 6]);
   expect(buildLedger(entries, { from: null, to: null })).toMatchObject({
-    billed: 27000, paid: 20000, balance: 17000, unpriced: 1,
+    balance: 17000, unpriced: 1,
   });
 });
 

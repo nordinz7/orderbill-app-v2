@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import { importCustomers } from '../src/db/import-customers';
 import { listCustomers, saveCustomer, setCustomerDeleted } from '../src/db/queries';
 import { COUNTRIES, toCountryCode } from '../src/lib/countries';
-import { formatPhone, normalizePhone, phoneMatches } from '../src/lib/phone';
+import { formatPhone, joinPhone, normalizePhone, phoneMatches, splitPhone } from '../src/lib/phone';
 import { openTestDatabase } from './sqlite';
 
 test('one number written many ways is the same number', () => {
@@ -17,9 +17,24 @@ test('one number written many ways is the same number', () => {
 
 test('the prefix is added only to full local numbers', () => {
   expect(formatPhone('012-345 6789', 'MY')).toBe('+60 123456789');
-  expect(formatPhone('+65 6512 3456', 'MY')).toBe('+65 6512 3456');
+  expect(formatPhone('+6565123456', 'MY')).toBe('+65 65123456');
   for (const other of ['', '999', '012-3456789 / 013-9876543']) {
     expect(formatPhone(other, 'MY')).toBe(other);
+  }
+});
+
+test('a phone splits into prefix and number, and joins back', () => {
+  expect(splitPhone('', 'MY')).toEqual({ prefix: '60', number: '' });
+  expect(splitPhone('0123456789', 'MY')).toEqual({ prefix: '60', number: '123456789' });
+  expect(splitPhone('+65 65123456', 'MY')).toEqual({ prefix: '65', number: '65123456' });
+  expect(splitPhone('+971 501234567', 'MY')).toEqual({ prefix: '971', number: '501234567' });
+  expect(joinPhone({ prefix: '60', number: '012-345 6789' })).toBe('+60 123456789');
+  expect(joinPhone({ prefix: '65', number: '6512 3456' })).toBe('+65 65123456');
+  expect(joinPhone({ prefix: '65', number: '12345' })).toBe('+65 12345');
+  expect(joinPhone({ prefix: '60', number: '+65 6512 3456' })).toBe('+65 65123456');
+  expect(joinPhone({ prefix: '60', number: ' ' })).toBe('');
+  for (const kept of ['+49 30123456', '+60 999', '+1 4155550100', '012-3456789 / 013-9876543']) {
+    expect(joinPhone(splitPhone(kept, 'MY'))).toBe(kept);
   }
 });
 

@@ -3,14 +3,15 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 
 import { FormScreen } from '@/components/form-screen';
+import { PhoneField } from '@/components/phone-field';
 import { Button, Field, LoadState } from '@/components/ui';
 import { getCustomer, saveCustomer, type Customer } from '@/db/queries';
 import type { Database } from '@/db/schema';
 import { useAlertError } from '@/hooks/use-alert-error';
 import { notifyDataChanged, useDbQuery } from '@/hooks/use-db-query';
 import { useFormat, useSettings } from '@/hooks/use-settings';
-import { COUNTRIES, toCountryCode } from '@/lib/countries';
-import { formatPhone } from '@/lib/phone';
+import { toCountryCode } from '@/lib/countries';
+import { joinPhone, splitPhone } from '@/lib/phone';
 
 export default function CustomerFormScreen() {
   const { t } = useFormat();
@@ -35,7 +36,7 @@ function CustomerForm({ customer }: { customer: Customer | null }) {
   const alertError = useAlertError();
   const country = toCountryCode(useSettings().country);
   const [name, setName] = useState(customer?.name ?? '');
-  const [phone, setPhone] = useState(customer?.phone ?? '');
+  const [phone, setPhone] = useState(() => splitPhone(customer?.phone ?? '', country));
   const [address, setAddress] = useState(customer?.address ?? '');
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -46,7 +47,7 @@ function CustomerForm({ customer }: { customer: Customer | null }) {
     setBusy(true);
     try {
       const id = await saveCustomer(db, customer?.id ?? null, {
-        name: name.trim(), phone: formatPhone(phone, country) || null, address: address.trim() || null,
+        name: name.trim(), phone: joinPhone(phone) || null, address: address.trim() || null,
       });
       notifyDataChanged();
       if (customer) router.back();
@@ -67,14 +68,7 @@ function CustomerForm({ customer }: { customer: Customer | null }) {
         autoCapitalize="words"
         error={submitted && !name.trim() ? t('nameRequired') : undefined}
       />
-      <Field
-        optional
-        label={t('phone')}
-        hint={t('prefixHint', { prefix: COUNTRIES[country].prefix })}
-        value={phone}
-        onChangeText={setPhone}
-        keyboardType="phone-pad"
-      />
+      <PhoneField value={phone} onChange={setPhone} />
       <Field optional multiline label={t('address')} value={address} onChangeText={setAddress} />
       <Button title={t('save')} busy={busy} onPress={save} />
     </>

@@ -9,7 +9,6 @@ import { formatAmount } from '@/lib/money';
 const COLUMN = { date: 58, quantity: 52, amount: 104 };
 const NUMBERS = { textAlign: 'right', fontVariant: ['tabular-nums'] } as const;
 
-/** The theme is passed in because invoices are always printed in light colours. */
 export function LedgerHeader({ theme }: { theme: Theme }) {
   const { t } = useFormat();
   const cell = { type: 'smallStrong', color: theme.textSecondary, numberOfLines: 1 } as const;
@@ -32,10 +31,10 @@ export function LedgerRow({
 }: {
   item: LedgerItem;
   theme: Theme;
-  onPress?: (id: number) => void;
-  onSetPrice?: (id: number) => void;
+  onPress: (id: number) => void;
+  onSetPrice: (id: number) => void;
 }) {
-  const { t, money, date } = useFormat();
+  const { t, date } = useFormat();
 
   if (item.kind !== 'entry') {
     return (
@@ -49,7 +48,7 @@ export function LedgerRow({
           {t(item.kind === 'forward' ? 'broughtForward' : 'balance')}
           {item.unpriced > 0 && ` (${t('notPriced', { n: item.unpriced })})`}
         </AppText>
-        <AppText type="smallStrong" color={theme.tint} style={NUMBERS}>{money(item.balance)}</AppText>
+        <AppText type="smallStrong" color={theme.tint} style={NUMBERS}>{formatAmount(item.balance)}</AppText>
       </View>
     );
   }
@@ -58,13 +57,12 @@ export function LedgerRow({
   const text = { type: 'small', color: theme.text } as const;
   return (
     <Pressable
-      accessibilityRole={onPress ? 'button' : undefined}
-      accessibilityHint={onPress ? t('edit') : undefined}
-      disabled={!onPress}
-      onPress={() => onPress?.(entry.id)}
+      accessibilityRole="button"
+      accessibilityHint={t('edit')}
+      onPress={() => onPress(entry.id)}
       style={({ pressed }) => ({
         flexDirection: 'row', alignItems: 'center', gap: Spacing.two,
-        minHeight: onPress ? 52 : 36, paddingHorizontal: Spacing.four, paddingVertical: Spacing.two,
+        minHeight: 52, paddingHorizontal: Spacing.four, paddingVertical: Spacing.two,
         borderBottomWidth: 1, borderColor: theme.border,
         backgroundColor: pressed ? theme.pressed : theme.card,
       })}>
@@ -86,7 +84,7 @@ export function LedgerRow({
             style={NUMBERS}>
             {formatAmount(signedAmount(entry))}
           </AppText>
-        ) : onSetPrice ? (
+        ) : (
           <Pressable
             accessibilityRole="button"
             hitSlop={8}
@@ -97,8 +95,6 @@ export function LedgerRow({
             })}>
             <AppText type="smallStrong" color={theme.warning}>{t('setPrice')}</AppText>
           </Pressable>
-        ) : (
-          <AppText type="small" color={theme.warning}>–</AppText>
         )}
       </View>
     </Pressable>

@@ -1,15 +1,18 @@
 import type { Ref } from 'react';
-import { View, type HostInstance } from 'react-native';
+import { View, type HostInstance, type TextProps } from 'react-native';
 
-import { LedgerHeader, LedgerRow } from '@/components/ledger-table';
 import { AppText } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import type { Customer, Entry } from '@/db/queries';
 import { useFormat, useSettings } from '@/hooks/use-settings';
+import { COUNTRIES, toCountryCode } from '@/lib/countries';
 import { today, type DateRange } from '@/lib/dates';
-import type { Ledger, LedgerItem } from '@/lib/ledger';
+import { isUnpriced, signedAmount, type Ledger, type LedgerItem } from '@/lib/ledger';
+import { formatAmount, formatMoney } from '@/lib/money';
 
 const theme = Colors.light;
+const COLUMN = { date: 60, quantity: 48, amount: 98 };
+const NUMBERS = { textAlign: 'right', fontVariant: ['tabular-nums'] } as const;
 
 /** The picture that gets shared. Always light, whatever the phone's theme is. */
 export function InvoicePage({
@@ -23,77 +26,166 @@ export function InvoicePage({
   page: number;
   pageCount: number;
 }) {
-  const { t, money, date } = useFormat();
+  const { t, date } = useFormat();
   const company = useSettings();
   const dates = ledger.items
     .filter((item): item is { kind: 'entry'; key: string; entry: Entry } => item.kind === 'entry')
     .map((item) => item.entry.date);
   const from = range.from ?? dates[0] ?? today();
   const to = range.to ?? dates.at(-1) ?? today();
-  const small = { type: 'small', color: theme.textSecondary } as const;
-
-  const totals = [
-    [t('totalBilled'), ledger.billed],
-    [t('totalPaid'), ledger.paid],
-  ] as const;
+  const hasCompany = !!(company.company_name || company.company_address || company.company_phone);
 
   return (
-    <View ref={ref} collapsable={false} style={{ backgroundColor: theme.card, paddingVertical: Spacing.four }}>
-      <View style={{ paddingHorizontal: Spacing.four, paddingBottom: Spacing.four, gap: Spacing.four }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.four }}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <AppText type="title" color={theme.tint}>{company.company_name || t('invoice')}</AppText>
-            {!!company.company_address && <AppText {...small}>{company.company_address}</AppText>}
-            {!!company.company_phone && <AppText {...small}>{company.company_phone}</AppText>}
-          </View>
+    <View
+      ref={ref}
+      collapsable={false}
+      style={{ backgroundColor: theme.card, padding: Spacing.three, gap: Spacing.two }}>
+      {hasCompany && (
+        <View
+          style={{
+            alignItems: 'center', paddingBottom: Spacing.two,
+            borderBottomWidth: 1, borderColor: theme.tint,
+          }}>
           {!!company.company_name && (
-            <AppText type="strong" color={theme.text}>{t('invoice')}</AppText>
+            <InvoiceText strong size={18} color={theme.tint} style={{ textAlign: 'center' }}>
+              {company.company_name}
+            </InvoiceText>
+          )}
+          {!!company.company_address && (
+            <InvoiceText color={theme.textSecondary} style={{ textAlign: 'center' }}>
+              {company.company_address}
+            </InvoiceText>
+          )}
+          {!!company.company_phone && (
+            <InvoiceText color={theme.textSecondary}>{company.company_phone}</InvoiceText>
           )}
         </View>
-        <View style={{ gap: 2 }}>
-          <AppText {...small}>{t('billTo')}</AppText>
-          <AppText type="strong" color={theme.text}>{customer.name}</AppText>
-          {!!customer.address && <AppText {...small}>{customer.address}</AppText>}
-          {!!customer.phone && <AppText {...small}>{customer.phone}</AppText>}
+      )}
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three }}>
+        <View style={{ flex: 1 }}>
+          <InvoiceText color={theme.textSecondary}>{t('billTo')}</InvoiceText>
+          <InvoiceText strong size={14}>{customer.name}</InvoiceText>
+          {!!customer.address && (
+            <InvoiceText color={theme.textSecondary}>{customer.address}</InvoiceText>
+          )}
+          {!!customer.phone && (
+            <InvoiceText color={theme.textSecondary}>{customer.phone}</InvoiceText>
+          )}
         </View>
-        <AppText {...small}>{`${date(from, true)} – ${date(to, true)}`}</AppText>
+        <View style={{ alignItems: 'flex-end' }}>
+          <InvoiceText strong size={14}>{t('invoice')}</InvoiceText>
+          <InvoiceText color={theme.textSecondary}>
+            {`${date(from, true)} – ${date(to, true)}`}
+          </InvoiceText>
+          {pageCount > 1 && (
+            <InvoiceText color={theme.textSecondary}>
+              {t('page', { n: page, total: pageCount })}
+            </InvoiceText>
+          )}
+        </View>
       </View>
 
-      <LedgerHeader theme={theme} />
-      {items.map((item) => (
-        <LedgerRow key={item.key} item={item} theme={theme} />
-      ))}
+      <View style={{ borderWidth: 1, borderColor: theme.border }}>
+        <View style={{ flexDirection: 'row', backgroundColor: theme.background }}>
+          <Cell strong first width={COLUMN.date}>{t('date')}</Cell>
+          <Cell strong>{t('description')}</Cell>
+          <Cell strong width={COLUMN.quantity} style={NUMBERS}>{t('qty')}</Cell>
+          <Cell strong width={COLUMN.amount} style={NUMBERS}>{t('amount')}</Cell>
+        </View>
+        {items.map((item) => (
+          <InvoiceRow key={item.key} item={item} />
+        ))}
+      </View>
 
       {page === pageCount && (
-        <View style={{ paddingHorizontal: Spacing.four, paddingTop: Spacing.four, gap: Spacing.two }}>
-          {totals.map(([label, value]) => (
-            <View key={label} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <AppText {...small}>{label}</AppText>
-              <AppText type="small" color={theme.text}>{money(value)}</AppText>
-            </View>
-          ))}
+        <View>
           <View
             style={{
-              flexDirection: 'row', justifyContent: 'space-between', gap: Spacing.three,
-              paddingTop: Spacing.three, borderTopWidth: 2, borderColor: theme.tint,
+              flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between',
+              gap: Spacing.three, paddingHorizontal: 6,
             }}>
-            <AppText type="strong" color={theme.text} style={{ flexShrink: 1 }}>
+            <InvoiceText strong size={14} style={{ flexShrink: 1 }}>
               {t(ledger.balance < 0 ? 'advance' : 'balanceDue')}
-            </AppText>
-            <AppText type="title" color={theme.tint}>{money(Math.abs(ledger.balance))}</AppText>
+            </InvoiceText>
+            <InvoiceText strong size={18} color={theme.tint} style={NUMBERS}>
+              {formatMoney(Math.abs(ledger.balance), COUNTRIES[toCountryCode(company.country)].currency)}
+            </InvoiceText>
           </View>
           {ledger.unpriced > 0 && (
-            <AppText type="small" color={theme.warning} style={{ textAlign: 'right' }}>
+            <InvoiceText color={theme.warning} style={{ textAlign: 'right', paddingHorizontal: 6 }}>
               {t('notPriced', { n: ledger.unpriced })}
-            </AppText>
+            </InvoiceText>
           )}
         </View>
       )}
-      {pageCount > 1 && (
-        <AppText {...small} style={{ textAlign: 'center', paddingTop: Spacing.four }}>
-          {t('page', { n: page, total: pageCount })}
-        </AppText>
-      )}
     </View>
+  );
+}
+
+function InvoiceRow({ item }: { item: LedgerItem }) {
+  const { t, date } = useFormat();
+  const row = { flexDirection: 'row', borderTopWidth: 1, borderColor: theme.border } as const;
+
+  if (item.kind !== 'entry') {
+    const label = t(item.kind === 'forward' ? 'broughtForward' : 'balance');
+    const note = item.unpriced > 0 ? ` (${t('notPriced', { n: item.unpriced })})` : '';
+    return (
+      <View style={row}>
+        <Cell first color={theme.textSecondary} style={{ textAlign: 'right' }}>{label + note}</Cell>
+        <Cell first width={COLUMN.amount} color={theme.textSecondary} style={NUMBERS}>
+          {formatAmount(item.balance)}
+        </Cell>
+      </View>
+    );
+  }
+
+  const { entry } = item;
+  const type = t(entry.type);
+  const description = !entry.description
+    ? type
+    : entry.type === 'order' ? entry.description : `${type} · ${entry.description}`;
+  return (
+    <View style={row}>
+      <Cell first width={COLUMN.date}>{date(entry.date)}</Cell>
+      <Cell>{description}</Cell>
+      <Cell width={COLUMN.quantity} style={NUMBERS}>{entry.quantity ?? ''}</Cell>
+      <Cell
+        width={COLUMN.amount}
+        color={isUnpriced(entry) ? theme.warning : entry.type === 'payment' ? theme.tint : theme.text}
+        style={NUMBERS}>
+        {isUnpriced(entry) ? '–' : formatAmount(signedAmount(entry))}
+      </Cell>
+    </View>
+  );
+}
+
+/** One table cell. Fills the space left when it has no width; `first` drops the line before it. */
+function Cell({
+  width, first, style, ...props
+}: InvoiceTextProps & { width?: number; first?: boolean }) {
+  return (
+    <View
+      style={{
+        width, flex: width === undefined ? 1 : undefined, paddingHorizontal: 6, paddingVertical: 3,
+        borderLeftWidth: first ? 0 : 1, borderColor: theme.border,
+      }}>
+      <InvoiceText {...props} style={style} />
+    </View>
+  );
+}
+
+type InvoiceTextProps = TextProps & { strong?: boolean; size?: number; color?: string };
+
+/** Ignores the phone's font size, so the shared picture looks the same from every phone. */
+function InvoiceText({ strong, size = 12, color = theme.text, style, ...props }: InvoiceTextProps) {
+  return (
+    <AppText
+      allowFontScaling={false}
+      type={strong ? 'smallStrong' : 'small'}
+      color={color}
+      {...props}
+      style={[{ fontSize: size }, style]}
+    />
   );
 }

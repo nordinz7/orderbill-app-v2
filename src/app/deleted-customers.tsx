@@ -11,11 +11,12 @@ import { useAlertError } from '@/hooks/use-alert-error';
 import { notifyDataChanged, useDbQuery } from '@/hooks/use-db-query';
 import { useFormat } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
+import { formatAmount } from '@/lib/money';
 
 export default function DeletedCustomersScreen() {
   const db = useSQLiteContext();
   const theme = useTheme();
-  const { t, money } = useFormat();
+  const { t } = useFormat();
   const alertError = useAlertError();
   const run = useCallback((database: Database) => listCustomers(database, { deleted: true }), []);
   const { data, error } = useDbQuery(run);
@@ -53,7 +54,7 @@ export default function DeletedCustomersScreen() {
               <View style={{ flex: 1, gap: 2 }}>
                 <AppText type="strong">{item.name}</AppText>
                 <AppText type="small" color={theme.textSecondary}>
-                  {`${t('balance')} ${money(item.balance)}`}
+                  {`${t('balance')} ${formatAmount(item.balance)}`}
                 </AppText>
               </View>
               <Button variant="soft" title={t('restoreCustomer')} onPress={() => restore(item.id)} />
