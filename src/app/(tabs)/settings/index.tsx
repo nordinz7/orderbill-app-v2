@@ -1,7 +1,8 @@
 import { Stack, router } from 'expo-router';
+import type { PropsWithChildren } from 'react';
 import { Alert, ScrollView, View } from 'react-native';
 
-import { AppText, Card, Chip, Divider, Row } from '@/components/ui';
+import { AppText, Card, Chip, Divider, Icon, Row, type IconName } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAlertError } from '@/hooks/use-alert-error';
 import { useBackupStatus } from '@/hooks/use-backup-status';
@@ -14,7 +15,10 @@ import { useVersion } from '@/hooks/use-version';
 import type { Language } from '@/i18n/strings';
 
 const THEMES: ThemeChoice[] = ['system', 'light', 'dark'];
-const LANGUAGES: Language[] = ['en', 'ta'];
+const LANGUAGES: { value: Language; name: string }[] = [
+  { value: 'en', name: 'English' },
+  { value: 'ta', name: 'தமிழ்' },
+];
 
 export default function SettingsScreen() {
   const theme = useTheme();
@@ -64,19 +68,28 @@ export default function SettingsScreen() {
           />
         </Card>
         <Card>
-          <Choice
-            label={t('language')}
-            values={['English', 'தமிழ்']}
-            selected={LANGUAGES.indexOf(settings.language)}
-            onSelect={(index) => change({ language: LANGUAGES[index] })}
-          />
+          <Choice icon="language" label={t('language')}>
+            {LANGUAGES.map(({ value, name }) => (
+              <Chip
+                key={value}
+                title={name}
+                selected={settings.language === value}
+                onPress={() => change({ language: value })}
+              />
+            ))}
+          </Choice>
           <Divider />
-          <Choice
-            label={t('appearance')}
-            values={THEMES.map((value) => t(value))}
-            selected={THEMES.indexOf(settings.theme)}
-            onSelect={(index) => change({ theme: THEMES[index] })}
-          />
+          <Choice icon="appearance" label={t('appearance')}>
+            {THEMES.map((value) => (
+              <Chip
+                key={value}
+                icon={value}
+                title={t(value)}
+                selected={settings.theme === value}
+                onPress={() => change({ theme: value })}
+              />
+            ))}
+          </Choice>
         </Card>
         {developerMode && (
           <Card>
@@ -98,32 +111,18 @@ export default function SettingsScreen() {
   );
 }
 
-/** A label beside its options, or above them when both do not fit on one line. */
-function Choice({
-  label, values, selected, onSelect,
-}: {
-  label: string;
-  values: string[];
-  selected: number;
-  onSelect: (index: number) => void;
-}) {
+/** An icon in place of the label, which screen readers still read, beside the options. */
+function Choice({ icon, label, children }: PropsWithChildren<{ icon: IconName; label: string }>) {
   return (
     <View
       style={{
-        flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: Spacing.two,
-        paddingHorizontal: Spacing.four, paddingVertical: Spacing.three,
+        flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+        gap: Spacing.three, paddingHorizontal: Spacing.four, paddingVertical: Spacing.two,
       }}>
-      <AppText style={{ flexGrow: 1 }}>{label}</AppText>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-        {values.map((value, index) => (
-          <Chip
-            key={value}
-            title={value}
-            selected={index === selected}
-            onPress={() => onSelect(index)}
-          />
-        ))}
+      <View accessible accessibilityLabel={label}>
+        <Icon name={icon} />
       </View>
+      <View style={{ flexDirection: 'row', gap: Spacing.two }}>{children}</View>
     </View>
   );
 }

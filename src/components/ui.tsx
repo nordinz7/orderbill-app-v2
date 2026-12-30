@@ -47,6 +47,11 @@ const ICONS = {
   restore: { ios: 'clock.arrow.circlepath', android: 'settings_backup_restore' },
   undo: { ios: 'arrow.uturn.backward', android: 'undo' },
   import: { ios: 'person.crop.circle.badge.plus', android: 'person_add' },
+  language: { ios: 'globe', android: 'language' },
+  appearance: { ios: 'circle.lefthalf.filled', android: 'contrast' },
+  system: { ios: 'iphone', android: 'smartphone' },
+  light: { ios: 'sun.max', android: 'light_mode' },
+  dark: { ios: 'moon', android: 'dark_mode' },
   developer: { ios: 'hammer', android: 'build' },
   sample: { ios: 'tray.and.arrow.down', android: 'dataset' },
   clean: { ios: 'sparkles', android: 'cleaning_services' },
@@ -121,14 +126,22 @@ export function Button({
   );
 }
 
+/** With an icon, only the icon is shown and the title is read by screen readers. */
 export function Chip({
-  title, selected, onPress, warning,
-}: { title: string; selected: boolean; onPress: () => void; warning?: boolean }) {
+  title, icon, selected, onPress, warning,
+}: {
+  title: string;
+  icon?: IconName;
+  selected: boolean;
+  onPress: () => void;
+  warning?: boolean;
+}) {
   const theme = useTheme();
   const accent = warning ? theme.warning : theme.tint;
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
       accessibilityState={{ selected }}
       onPress={onPress}
       hitSlop={{ top: 4, bottom: 4 }}
@@ -138,9 +151,13 @@ export function Chip({
         borderColor: selected ? accent : theme.border,
         backgroundColor: selected ? (warning ? theme.warningSoft : theme.tintSoft) : theme.card,
       })}>
-      <AppText type="smallStrong" color={selected || warning ? accent : theme.text}>
-        {title}
-      </AppText>
+      {icon ? (
+        <Icon name={icon} size={20} color={selected || warning ? accent : theme.text} />
+      ) : (
+        <AppText type="smallStrong" color={selected || warning ? accent : theme.text}>
+          {title}
+        </AppText>
+      )}
     </Pressable>
   );
 }
