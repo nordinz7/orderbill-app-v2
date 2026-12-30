@@ -2,7 +2,7 @@ import { beforeEach, expect, test } from 'bun:test';
 
 import { BackupError, createBackup, parseBackup, restoreBackup } from '../src/db/backup';
 import {
-  getCustomer, listCustomers, listEntries, saveCustomer, saveEntry, setCustomerDeleted,
+  getCustomer, listCustomers, listEntries, periodTotals, saveCustomer, saveEntry, setCustomerDeleted,
   setEntryDeleted, writeSetting, readSettings, type EntryInput,
 } from '../src/db/queries';
 import { migrate, type Database } from '../src/db/schema';
@@ -30,6 +30,22 @@ test('balance is opening plus priced orders minus payments', async () => {
   expect(await getCustomer(db, customer)).toMatchObject({
     billed: 15000, paid: 20000, balance: 5000, unpriced: 1,
   });
+});
+
+test('period totals include both end dates and skip deleted records', async () => {
+  await add({ type: 'opening', amount: 9900 });
+  await add({ date: '2026-11-30', amount: 100 });
+  await add({ date: '2026-12-01', amount: 200 });
+  await add({ date: '2026-12-31', type: 'payment', amount: 50 });
+  await add({ date: '2026-12-15' });
+  await setEntryDeleted(db, await add({ amount: 7000 }), true);
+  const december = { from: '2026-12-01', to: '2026-12-31' };
+  expect(await periodTotals(db, december)).toEqual({ billed: 200, paid: 50, unpriced: 1 });
+  expect(await periodTotals(db, { from: null, to: null })).toEqual({
+    billed: 300, paid: 50, unpriced: 1,
+  });
+  await setCustomerDeleted(db, customer, true);
+  expect(await periodTotals(db, december)).toEqual({ billed: 0, paid: 0, unpriced: 0 });
 });
 
 test('deleted entries stop counting and can be undone', async () => {

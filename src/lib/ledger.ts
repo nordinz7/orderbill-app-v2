@@ -63,6 +63,18 @@ export function buildLedger(entries: Entry[], range: DateRange): Ledger {
   return { items, balance, unpriced };
 }
 
+/** Money owed and advances kept apart, with the customers who owe most first. */
+export function summarizeBalances<T extends { balance: number }>(customers: T[]) {
+  const owing = customers
+    .filter((customer) => customer.balance > 0)
+    .sort((a, b) => b.balance - a.balance);
+  return {
+    owing,
+    owed: owing.reduce((sum, customer) => sum + customer.balance, 0),
+    advance: customers.reduce((sum, customer) => sum + Math.max(0, -customer.balance), 0),
+  };
+}
+
 export function paginate<T>(items: T[], size: number): T[][] {
   const pages: T[][] = [];
   for (let start = 0; start < items.length; start += size) {

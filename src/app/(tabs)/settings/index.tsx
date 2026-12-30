@@ -122,6 +122,14 @@ export default function SettingsScreen() {
         }}>
         <Card>
           <Row
+            icon="reports"
+            label={t('reports')}
+            hint={t('reportsHint')}
+            onPress={() => router.push('/reports')}
+          />
+        </Card>
+        <Card>
+          <Row
             icon="company"
             label={t('company')}
             hint={settings.company_name || t('companyHint')}

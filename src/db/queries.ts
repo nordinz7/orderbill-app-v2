@@ -1,3 +1,5 @@
+import type { DateRange } from '@/lib/dates';
+
 import type { Database } from './schema';
 
 export type EntryType = 'opening' | 'order' | 'payment';
@@ -62,6 +64,21 @@ export function getCustomer(db: Database, id: number) {
     `${SELECT_WITH_TOTALS} WHERE c.id = ? GROUP BY c.id`,
     [id]
   );
+}
+
+/** Orders and payments dated inside the range, leaving out deleted customers. */
+export async function periodTotals(db: Database, { from, to }: DateRange) {
+  const row = await db.getFirstAsync<Omit<CustomerTotals, 'balance'>>(
+    `SELECT
+       COALESCE(SUM(CASE WHEN e.type = 'order' THEN e.amount END), 0) AS billed,
+       COALESCE(SUM(CASE WHEN e.type = 'payment' THEN e.amount END), 0) AS paid,
+       COUNT(CASE WHEN e.type = 'order' AND e.amount IS NULL THEN 1 END) AS unpriced
+     FROM entries e
+     JOIN customers c ON c.id = e.customer_id AND c.deleted_at IS NULL
+     WHERE e.deleted_at IS NULL AND e.date >= ? AND e.date <= ?`,
+    [from ?? '0000-00-00', to ?? '9999-99-99']
+  );
+  return row ?? { billed: 0, paid: 0, unpriced: 0 };
 }
 
 export async function saveCustomer(db: Database, id: number | null, input: CustomerInput) {

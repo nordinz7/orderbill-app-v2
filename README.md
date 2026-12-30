@@ -23,6 +23,7 @@
 - **Customers:** see what each one owes, search by name or phone, and import from contacts
 - **Entries:** record orders and payments, with a running balance and a filter for orders not priced yet
 - **Invoices:** share an invoice as an image for any date range
+- **Reports:** see orders and payments for a month or year, and who owes the most
 - **Backup and restore:** export your data to a file and bring it back later
 - **English and Tamil**, with dark mode
 

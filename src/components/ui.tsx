@@ -42,6 +42,7 @@ const ICONS = {
   warning: { ios: 'exclamationmark.triangle', android: 'warning' },
   company: { ios: 'building.2', android: 'store' },
   description: { ios: 'text.alignleft', android: 'notes' },
+  reports: { ios: 'chart.bar', android: 'bar_chart' },
   backup: { ios: 'square.and.arrow.down', android: 'save' },
   restore: { ios: 'clock.arrow.circlepath', android: 'settings_backup_restore' },
   undo: { ios: 'arrow.uturn.backward', android: 'undo' },

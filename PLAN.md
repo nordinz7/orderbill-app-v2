@@ -78,6 +78,7 @@ settings
 
 Most important first.
 
+- reports: orders billed and payments received for this month, last month, this year or all dates, then who owes money now, most first
 - company details (name, country, address, phone)
   - country decides the currency and the usual phone prefix
 - currency is shown only on the final amount of an invoice
