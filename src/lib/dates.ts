@@ -28,11 +28,6 @@ export function monthRange(offset: number, now = new Date()): DateRange {
   };
 }
 
-export function yearRange(now = new Date()): DateRange {
-  const year = now.getFullYear();
-  return { from: `${year}-01-01`, to: `${year}-12-31` };
-}
-
 /** "28 Nov" this year and "28 Nov ’25" in any other year. `withYear` always gives "28 Nov 2025". */
 export function formatDate(
   value: string,

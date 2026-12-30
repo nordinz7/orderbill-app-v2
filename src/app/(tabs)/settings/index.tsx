@@ -1,8 +1,7 @@
-import { SegmentedControl } from '@expo/ui/community/segmented-control';
 import { Stack, router } from 'expo-router';
 import { Alert, ScrollView, View } from 'react-native';
 
-import { AppText, Card, Divider, Row } from '@/components/ui';
+import { AppText, Card, Chip, Divider, Row } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useAlertError } from '@/hooks/use-alert-error';
 import { useBackupStatus } from '@/hooks/use-backup-status';
@@ -115,12 +114,15 @@ function Choice({
         paddingHorizontal: Spacing.four, paddingVertical: Spacing.three,
       }}>
       <AppText style={{ flexGrow: 1 }}>{label}</AppText>
-      <View style={{ flexGrow: 1, flexBasis: values.length * 80 }}>
-        <SegmentedControl
-          values={values}
-          selectedIndex={selected}
-          onChange={(event) => onSelect(event.nativeEvent.selectedSegmentIndex)}
-        />
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
+        {values.map((value, index) => (
+          <Chip
+            key={value}
+            title={value}
+            selected={index === selected}
+            onPress={() => onSelect(index)}
+          />
+        ))}
       </View>
     </View>
   );

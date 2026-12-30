@@ -1,113 +1,95 @@
-import { Stack, router } from 'expo-router';
-import { Fragment, useCallback, useState } from 'react';
+import { Stack } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { AppText, Card, Chip, Divider, LoadState, Row } from '@/components/ui';
+import { CustomerPicker } from '@/components/customer-picker';
+import { RangeFilter } from '@/components/range-filter';
+import { AppText, Card, Divider, LoadState, Row } from '@/components/ui';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
-import { listCustomers, periodTotals } from '@/db/queries';
+import { listCustomers, reportFigures } from '@/db/queries';
 import type { Database } from '@/db/schema';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { useFormat } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
-import { ALL_DATES, monthRange, yearRange } from '@/lib/dates';
-import { summarizeBalances } from '@/lib/ledger';
+import { ALL_DATES } from '@/lib/dates';
 import { formatAmount } from '@/lib/money';
-
-const PERIODS = {
-  thisMonth: () => monthRange(0),
-  lastMonth: () => monthRange(-1),
-  thisYear: () => yearRange(),
-  allDates: () => ALL_DATES,
-};
-type Period = keyof typeof PERIODS;
-const PERIOD_KEYS = Object.keys(PERIODS) as Period[];
-
-const readBalances = async (db: Database) => summarizeBalances(await listCustomers(db));
 
 export default function ReportsScreen() {
   const theme = useTheme();
   const { t } = useFormat();
-  const [period, setPeriod] = useState<Period>('thisMonth');
-  const readTotals = useCallback((db: Database) => periodTotals(db, PERIODS[period]()), [period]);
-  const { data: totals, error: totalsError } = useDbQuery(readTotals);
-  const { data: balances, error: balancesError } = useDbQuery(readBalances);
-  const error = totalsError ?? balancesError;
+  const [customerId, setCustomerId] = useState<number | null>(null);
+  const [range, setRange] = useState(ALL_DATES);
+  const run = useCallback(
+    async (db: Database) => ({
+      customers: await listCustomers(db),
+      figures: await reportFigures(db, range, customerId),
+    }),
+    [range, customerId]
+  );
+  const { data, error } = useDbQuery(run);
 
   return (
     <>
       <Stack.Screen options={{ title: t('reports') }} />
       <ScrollView
+        // Also covers the customer list opened from here, so one tap chooses while the keyboard is up.
+        keyboardShouldPersistTaps="handled"
         contentInsetAdjustmentBehavior="automatic"
         style={{ backgroundColor: theme.background }}
         contentContainerStyle={{
           width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center',
-          padding: Spacing.four, gap: Spacing.four,
+          paddingVertical: Spacing.four, gap: Spacing.two,
         }}>
-        {error || !totals || !balances ? (
+        {error || !data ? (
           <LoadState error={error} />
         ) : (
           <>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two }}>
-              {PERIOD_KEYS.map((key) => (
-                <Chip
-                  key={key}
-                  title={t(key)}
-                  selected={period === key}
-                  onPress={() => setPeriod(key)}
-                />
-              ))}
-            </View>
-            <Card>
-              <Row label={t('totalBilled')} value={formatAmount(totals.billed)} />
-              <Divider />
-              <Row
-                label={t('paymentsReceived')}
-                value={formatAmount(totals.paid)}
-                valueColor={theme.success}
+            <View style={{ paddingHorizontal: Spacing.four }}>
+              <CustomerPicker
+                customers={data.customers}
+                value={customerId}
+                onChange={setCustomerId}
               />
-              {totals.unpriced > 0 && (
-                <>
-                  <Divider />
-                  <Row
-                    label={t('ordersNotPriced')}
-                    value={String(totals.unpriced)}
-                    valueColor={theme.warning}
-                  />
-                </>
+            </View>
+            <RangeFilter range={range} onChange={setRange} />
+            <View style={{ paddingHorizontal: Spacing.four, gap: Spacing.two }}>
+              {!range.from && !range.to && (
+                <AppText type="smallStrong" color={theme.textSecondary}>{t('allDates')}</AppText>
               )}
-            </Card>
-            <AppText type="smallStrong" color={theme.textSecondary} style={{ marginTop: Spacing.two }}>
-              {t('owedNow')}
-            </AppText>
-            <Card>
-              <Row label={t('totalOwed')} value={formatAmount(balances.owed)} />
-              {balances.advance > 0 && (
-                <>
-                  <Divider />
-                  <Row
-                    label={t('advance')}
-                    value={formatAmount(balances.advance)}
-                    valueColor={theme.success}
-                  />
-                </>
-              )}
-            </Card>
-            {balances.owing.length > 0 && (
               <Card>
-                {balances.owing.map((customer, index) => (
-                  <Fragment key={customer.id}>
-                    {index > 0 && <Divider />}
+                <Row label={t('orders')} value={String(data.figures.orders)} />
+                <Divider />
+                <Row label={t('totalBilled')} value={formatAmount(data.figures.billed)} />
+                <Divider />
+                <Row
+                  label={t('paymentsReceived')}
+                  value={formatAmount(data.figures.paid)}
+                  valueColor={theme.success}
+                />
+                {data.figures.unpriced > 0 && (
+                  <>
+                    <Divider />
                     <Row
-                      label={customer.name}
-                      value={formatAmount(customer.balance)}
-                      onPress={() =>
-                        router.push({ pathname: '/customer/[id]', params: { id: customer.id } })
-                      }
+                      label={t('ordersNotPriced')}
+                      value={String(data.figures.unpriced)}
+                      valueColor={theme.warning}
                     />
-                  </Fragment>
-                ))}
+                  </>
+                )}
+                <Divider />
+                <Row label={t('totalOwed')} value={formatAmount(data.figures.owed)} />
+                {data.figures.advance > 0 && (
+                  <>
+                    <Divider />
+                    <Row
+                      label={t('advance')}
+                      value={formatAmount(data.figures.advance)}
+                      valueColor={theme.success}
+                    />
+                  </>
+                )}
               </Card>
-            )}
+            </View>
           </>
         )}
       </ScrollView>

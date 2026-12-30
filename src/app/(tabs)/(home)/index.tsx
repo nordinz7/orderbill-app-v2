@@ -10,14 +10,8 @@ import type { Database } from '@/db/schema';
 import { useDbQuery } from '@/hooks/use-db-query';
 import { useFormat, useSettings } from '@/hooks/use-settings';
 import { useTheme } from '@/hooks/use-theme';
+import { matchesCustomer } from '@/lib/customers';
 import { isBackupDue } from '@/lib/ledger';
-import { phoneMatches } from '@/lib/phone';
-
-function matches(customer: CustomerWithTotals, search: string) {
-  const query = search.trim().toLowerCase();
-  if (customer.name.toLowerCase().includes(query)) return true;
-  return phoneMatches(customer.phone ?? '', query);
-}
 
 const addCustomer = () => router.push('/customer-form');
 
@@ -34,7 +28,7 @@ export default function CustomersScreen() {
     [last_backup_at]
   );
   const { data, error } = useDbQuery(run);
-  const customers = data?.customers.filter((customer) => matches(customer, search));
+  const customers = data?.customers.filter((customer) => matchesCustomer(customer, search));
 
   return (
     <>

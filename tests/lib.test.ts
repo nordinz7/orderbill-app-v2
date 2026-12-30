@@ -3,9 +3,7 @@ import { expect, test } from 'bun:test';
 import type { Entry } from '../src/db/queries';
 import { months } from '../src/i18n/strings';
 import { formatDate, monthRange, since } from '../src/lib/dates';
-import {
-  buildLedger, extendBack, isBackupDue, lastPaymentDate, paginate, summarizeBalances,
-} from '../src/lib/ledger';
+import { buildLedger, extendBack, isBackupDue, lastPaymentDate, paginate } from '../src/lib/ledger';
 import { amountToInput, formatMoney, parseAmount, parseQuantity } from '../src/lib/money';
 
 const make = (id: number, type: Entry['type'], day: number, amount: number | null) =>
@@ -56,13 +54,6 @@ test('quantities', () => {
 test('month ranges cross the year', () => {
   expect(monthRange(-1, new Date(2027, 0, 31))).toEqual({ from: '2026-12-01', to: '2026-12-31' });
   expect(monthRange(0, new Date(2028, 1, 10)).to).toBe('2028-02-29');
-});
-
-test('advances do not reduce the money owed', () => {
-  const customers = [{ balance: 100 }, { balance: -40 }, { balance: 0 }, { balance: 300 }];
-  expect(summarizeBalances(customers)).toEqual({
-    owing: [{ balance: 300 }, { balance: 100 }], owed: 400, advance: 40,
-  });
 });
 
 test('pages', () => expect(paginate([1, 2, 3], 2)).toEqual([[1, 2], [3]]));
