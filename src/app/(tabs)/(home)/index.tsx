@@ -125,7 +125,7 @@ function BackupReminder() {
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.navigate('/settings')}
+      onPress={() => router.push('/backup')}
       style={{
         flexDirection: 'row', alignItems: 'center', gap: Spacing.three, padding: Spacing.four,
         marginBottom: Spacing.two, borderRadius: Radius.medium, borderCurve: 'continuous',

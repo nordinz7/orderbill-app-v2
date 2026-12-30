@@ -60,6 +60,14 @@ function CustomerForm({ customer }: { customer: Customer | null }) {
 
   return (
     <>
+      {!customer && (
+        <Button
+          variant="soft"
+          icon="import"
+          title={t('importContacts')}
+          onPress={() => router.replace('/import-contacts')}
+        />
+      )}
       <Field
         label={t('name')}
         value={name}

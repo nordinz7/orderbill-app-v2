@@ -69,6 +69,8 @@ settings
     - only the balance due at the bottom
     - split into several images after 25 rows
     - warn if the range has orders not priced
+- import customers from contacts, from the new customer page
+  - same phone number, or same name when one has no phone, counts as a duplicate and is not added
 - customer details
   - name, phone, address
   - total billed, total paid, outstanding balance, orders not priced
@@ -78,15 +80,14 @@ settings
 
 Most important first.
 
-- reports: orders billed and payments received for this month, last month, this year or all dates, then who owes money now, most first
-- company details (name, country, address, phone)
+- company details (name, country, address, phone), in a card of its own at the top
   - country decides the currency and the usual phone prefix
+  - default descriptions for order, payment and opening, filled in on new entries
 - currency is shown only on the final amount of an invoice
-- default descriptions for order, payment and opening, filled in on new entries
-- backup: export through the share sheet, show last backup date, remind weekly
-- restore: replaces everything, after a warning and an automatic backup of current data
-- import customers from contacts
-  - same phone number, or same name when one has no phone, counts as a duplicate and is not added
+- reports: orders billed and payments received for this month, last month, this year or all dates, then who owes money now, most first
+- backup, on its own page
+  - back up through the share sheet, show last backup date, remind weekly
+  - restore: replaces everything, after a warning and an automatic backup of current data
 - deleted customers: view and restore
 - language: English / Tamil
 - dark mode
