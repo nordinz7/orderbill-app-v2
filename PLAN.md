@@ -85,7 +85,7 @@ Most important first.
   - country decides the currency and the usual phone prefix
   - default descriptions for order, payment and opening, filled in on new entries
 - currency is shown only on the final amount of an invoice
-- reports: number of orders, billed, received, not priced and owed, for everything unless filtered by one customer or by dates
+- reports: opening balance or brought forward, billed, received and owed, then number of orders and not priced, for everything unless filtered by one customer or by dates
 - backup, on its own page
   - back up through the share sheet, show last backup date, remind weekly
   - restore: replaces everything, after a warning and an automatic backup of current data

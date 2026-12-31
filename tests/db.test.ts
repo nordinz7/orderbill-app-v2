@@ -51,25 +51,34 @@ describe('report figures', () => {
 
   test('no filters cover everything', async () => {
     expect(await reportFigures(db, all, null)).toEqual({
-      orders: 4, billed: 1300, paid: 450, unpriced: 1, owed: 11150, advance: 400,
+      forward: 9900, orders: 4, billed: 1300, paid: 450, unpriced: 1, owed: 11150, advance: 400,
     });
   });
 
   test('dates include both ends, and the balance starts from earlier entries', async () => {
     expect(await reportFigures(db, december, null)).toEqual({
-      orders: 2, billed: 200, paid: 450, unpriced: 1, owed: 10150, advance: 400,
+      forward: 10000, orders: 2, billed: 200, paid: 450, unpriced: 1, owed: 10150, advance: 400,
+    });
+  });
+
+  test('forward takes off earlier payments and counts an opening inside the dates', async () => {
+    expect(await reportFigures(db, { from: '2027-01-01', to: null }, null)).toEqual({
+      forward: 9750, orders: 1, billed: 1000, paid: 0, unpriced: 0, owed: 11150, advance: 400,
+    });
+    expect(await reportFigures(db, { from: '2026-10-01', to: '2026-10-31' }, null)).toMatchObject({
+      forward: 9900, billed: 0, paid: 0, owed: 9900, advance: 0,
     });
   });
 
   test('one customer', async () => {
     expect(await reportFigures(db, all, other)).toEqual({
-      orders: 0, billed: 0, paid: 400, unpriced: 0, owed: 0, advance: 400,
+      forward: 0, orders: 0, billed: 0, paid: 400, unpriced: 0, owed: 0, advance: 400,
     });
   });
 
   test('one customer and dates', async () => {
     expect(await reportFigures(db, december, customer)).toEqual({
-      orders: 2, billed: 200, paid: 50, unpriced: 1, owed: 10150, advance: 0,
+      forward: 10000, orders: 2, billed: 200, paid: 50, unpriced: 1, owed: 10150, advance: 0,
     });
   });
 
@@ -78,7 +87,7 @@ describe('report figures', () => {
     expect(await reportFigures(db, all, null)).toMatchObject({ orders: 0, paid: 400, owed: 0 });
     await setCustomerDeleted(db, other, true);
     expect(await reportFigures(db, all, null)).toEqual({
-      orders: 0, billed: 0, paid: 0, unpriced: 0, owed: 0, advance: 0,
+      forward: 0, orders: 0, billed: 0, paid: 0, unpriced: 0, owed: 0, advance: 0,
     });
   });
 });

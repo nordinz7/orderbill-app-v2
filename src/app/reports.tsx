@@ -57,8 +57,15 @@ export default function ReportsScreen() {
                 <AppText type="smallStrong" color={theme.textSecondary}>{t('allDates')}</AppText>
               )}
               <Card>
-                <Row label={t('orders')} value={String(data.figures.orders)} />
-                <Divider />
+                {data.figures.forward !== 0 && (
+                  <>
+                    <Row
+                      label={t(range.from ? 'broughtForward' : 'openingBalance')}
+                      value={formatAmount(data.figures.forward)}
+                    />
+                    <Divider />
+                  </>
+                )}
                 <Row label={t('totalBilled')} value={formatAmount(data.figures.billed)} />
                 <Divider />
                 <Row
@@ -66,16 +73,6 @@ export default function ReportsScreen() {
                   value={formatAmount(data.figures.paid)}
                   valueColor={theme.success}
                 />
-                {data.figures.unpriced > 0 && (
-                  <>
-                    <Divider />
-                    <Row
-                      label={t('ordersNotPriced')}
-                      value={String(data.figures.unpriced)}
-                      valueColor={theme.warning}
-                    />
-                  </>
-                )}
                 <Divider />
                 <Row label={t('totalOwed')} value={formatAmount(data.figures.owed)} />
                 {data.figures.advance > 0 && (
@@ -85,6 +82,19 @@ export default function ReportsScreen() {
                       label={t('advance')}
                       value={formatAmount(data.figures.advance)}
                       valueColor={theme.success}
+                    />
+                  </>
+                )}
+              </Card>
+              <Card>
+                <Row label={t('orders')} value={String(data.figures.orders)} />
+                {data.figures.unpriced > 0 && (
+                  <>
+                    <Divider />
+                    <Row
+                      label={t('ordersNotPriced')}
+                      value={String(data.figures.unpriced)}
+                      valueColor={theme.warning}
                     />
                   </>
                 )}

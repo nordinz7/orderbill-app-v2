@@ -70,6 +70,8 @@ export function getCustomer(db: Database, id: number) {
 }
 
 export type ReportFigures = {
+  /** Opening balances and everything before the range. Negative when paid in advance. */
+  forward: number;
   orders: number;
   billed: number;
   paid: number;
@@ -80,8 +82,8 @@ export type ReportFigures = {
 
 /**
  * Orders and payments dated inside the range. Owed and advance are the balances at its end, so
- * they include earlier entries, and one customer's advance does not reduce what another owes.
- * Leaves out deleted customers. A null customer means all of them.
+ * they include earlier entries: owed - advance = forward + billed - paid. One customer's advance
+ * does not reduce what another owes. Leaves out deleted customers. A null customer means all of them.
  */
 export async function reportFigures(
   db: Database,
@@ -90,6 +92,7 @@ export async function reportFigures(
 ) {
   const row = await db.getFirstAsync<ReportFigures>(
     `SELECT
+       COALESCE(SUM(forward), 0) AS forward,
        COALESCE(SUM(orders), 0) AS orders,
        COALESCE(SUM(billed), 0) AS billed,
        COALESCE(SUM(paid), 0) AS paid,
@@ -98,6 +101,10 @@ export async function reportFigures(
        COALESCE(SUM(MAX(-balance, 0)), 0) AS advance
      FROM (
        SELECT
+         COALESCE(SUM(CASE
+           WHEN e.type = 'payment' AND e.date < ?1 THEN -e.amount
+           WHEN e.type = 'opening' OR e.date < ?1 THEN e.amount
+         END), 0) AS forward,
          COUNT(CASE WHEN e.type = 'order' AND e.date >= ?1 THEN 1 END) AS orders,
          COALESCE(SUM(CASE WHEN e.type = 'order' AND e.date >= ?1 THEN e.amount END), 0) AS billed,
          COALESCE(SUM(CASE WHEN e.type = 'payment' AND e.date >= ?1 THEN e.amount END), 0) AS paid,
@@ -111,7 +118,7 @@ export async function reportFigures(
      )`,
     [from ?? '0000-00-00', to ?? '9999-99-99', customerId]
   );
-  return row ?? { orders: 0, billed: 0, paid: 0, unpriced: 0, owed: 0, advance: 0 };
+  return row ?? { forward: 0, orders: 0, billed: 0, paid: 0, unpriced: 0, owed: 0, advance: 0 };
 }
 
 export async function saveCustomer(db: Database, id: number | null, input: CustomerInput) {
