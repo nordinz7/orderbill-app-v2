@@ -150,7 +150,11 @@ export default function EntriesScreen() {
           }
           scrollEventThrottle={100}
           onScroll={onScroll}
-          onLayout={onLayout}
+          onLayout={(event) => {
+            onLayout(event);
+            // The bar below grows and shrinks with the total and the undo message.
+            if (stickToEnd.current) list.current?.scrollToEnd({ animated: false });
+          }}
           onScrollBeginDrag={() => {
             stickToEnd.current = false;
           }}
@@ -158,11 +162,6 @@ export default function EntriesScreen() {
             onContentHeight(height, stickToEnd.current);
             if (stickToEnd.current) list.current?.scrollToEnd({ animated: false });
           }}
-          ListFooterComponent={
-            items.length > 0 && !showUnpriced ? (
-              <LedgerTotal balance={ledger.balance} unpriced={ledger.unpriced} theme={theme} />
-            ) : undefined
-          }
           ListEmptyComponent={
             !data ? (
               <LoadState error={error} />
@@ -191,18 +190,23 @@ export default function EntriesScreen() {
           <UndoBar customerId={customerId} />
           <View
             style={{
-              flexDirection: 'row', gap: Spacing.three, padding: Spacing.three,
-              paddingHorizontal: Spacing.four, paddingBottom: insets.bottom + Spacing.three,
+              gap: Spacing.three, padding: Spacing.three, paddingHorizontal: Spacing.four,
+              paddingBottom: insets.bottom + Spacing.three,
               backgroundColor: theme.card, borderTopWidth: 1, borderColor: theme.border,
             }}>
-            <Button grow icon="add" title={t('addOrder')} onPress={() => openForm({ type: 'order' })} />
-            <Button
-              grow
-              variant="success"
-              icon="add"
-              title={t('addPayment')}
-              onPress={() => openForm({ type: 'payment' })}
-            />
+            {items.length > 0 && !showUnpriced && (
+              <LedgerTotal balance={ledger.balance} unpriced={ledger.unpriced} theme={theme} />
+            )}
+            <View style={{ flexDirection: 'row', gap: Spacing.three }}>
+              <Button grow icon="add" title={t('addOrder')} onPress={() => openForm({ type: 'order' })} />
+              <Button
+                grow
+                variant="success"
+                icon="add"
+                title={t('addPayment')}
+                onPress={() => openForm({ type: 'payment' })}
+              />
+            </View>
           </View>
         </View>
       </View>

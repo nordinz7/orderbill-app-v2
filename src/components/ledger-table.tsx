@@ -106,18 +106,14 @@ export function LedgerRow({
   );
 }
 
-/** The last line of the table: what is owed after the entries above it. */
+/** What is owed after the entries in the table. Stays in view below it. */
 export function LedgerTotal({
   balance, unpriced, theme,
 }: { balance: number; unpriced: number; theme: Theme }) {
   const { t } = useFormat();
   const color = balance > 0 ? theme.text : theme.success;
   return (
-    <View
-      style={{
-        paddingHorizontal: Spacing.four, paddingVertical: Spacing.three,
-        borderBottomWidth: 1, borderColor: theme.border, backgroundColor: theme.card,
-      }}>
+    <View>
       <View
         style={{
           flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between',
