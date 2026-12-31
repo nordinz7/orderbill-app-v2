@@ -56,7 +56,8 @@ settings
   - dates outside the current year show a short year, such as 28 Nov ’25
   - shaded, bold "balance" line between rows after each payment (last one if several in a row)
   - current balance as the last line of the table, with count of orders not priced
-  - "Set price" on orders without an amount, and a filter to show only those
+  - highlight the rows of orders not priced; only the last line counts them
+  - a pencil button to set the price on orders without an amount, and a filter to show only those
   - starts from the last payment, or shows all if nothing was paid; pulling down adds the entries back to the payment before
   - filter by since last payment, this month, or chosen dates, starting with a "brought forward" line
   - plus button to add an entry (date defaults to today, description to the one set for its type)

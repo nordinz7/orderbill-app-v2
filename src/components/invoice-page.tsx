@@ -136,10 +136,7 @@ function InvoiceRow({ item }: { item: LedgerItem }) {
 
   if (item.kind !== 'entry') {
     // Bold on a shaded band, so a running balance is not read as another entry.
-    const label = [
-      t(item.kind === 'forward' ? 'broughtForward' : 'balance'),
-      item.unpriced > 0 && t('notPriced', { n: item.unpriced }),
-    ].filter(Boolean).join(' · ');
+    const label = t(item.kind === 'forward' ? 'broughtForward' : 'balance');
     return (
       <View style={{ flexDirection: 'row', backgroundColor: theme.background }}>
         <Cell strong>{label}</Cell>
@@ -151,16 +148,18 @@ function InvoiceRow({ item }: { item: LedgerItem }) {
   }
 
   const { entry } = item;
+  const unpriced = isUnpriced(entry);
   return (
-    <View style={{ flexDirection: 'row' }}>
+    <View
+      style={{ flexDirection: 'row', backgroundColor: unpriced ? theme.warningSoft : undefined }}>
       <Cell width={COLUMN.date}>{date(entry.date)}</Cell>
       <Cell>{entry.description || t(entry.type)}</Cell>
       <Cell width={COLUMN.quantity} style={NUMBERS}>{entry.quantity ?? ''}</Cell>
       <Cell
         width={COLUMN.amount}
-        color={isUnpriced(entry) ? theme.warning : entry.type === 'payment' ? theme.success : theme.text}
+        color={unpriced ? theme.warning : entry.type === 'payment' ? theme.success : theme.text}
         style={NUMBERS}>
-        {isUnpriced(entry) ? '–' : formatAmount(signedAmount(entry))}
+        {unpriced ? '–' : formatAmount(signedAmount(entry))}
       </Cell>
     </View>
   );

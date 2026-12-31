@@ -3,9 +3,8 @@ import type { Entry } from '@/db/queries';
 import type { DateRange } from './dates';
 
 export type LedgerItem =
-  | { kind: 'forward'; key: string; balance: number; unpriced: number }
-  | { kind: 'entry'; key: string; entry: Entry }
-  | { kind: 'balance'; key: string; balance: number; unpriced: number };
+  | { kind: 'forward' | 'balance'; key: string; balance: number }
+  | { kind: 'entry'; key: string; entry: Entry };
 
 export type Ledger = {
   items: LedgerItem[];
@@ -45,7 +44,7 @@ export function buildLedger(entries: Entry[], range: DateRange): Ledger {
   let unpriced = before.filter(isUnpriced).length;
   const items: LedgerItem[] = [];
 
-  if (before.length > 0) items.push({ kind: 'forward', key: 'forward', balance, unpriced });
+  if (before.length > 0) items.push({ kind: 'forward', key: 'forward', balance });
 
   inside.forEach((entry, index) => {
     items.push({ kind: 'entry', key: `entry-${entry.id}`, entry });
@@ -55,7 +54,7 @@ export function buildLedger(entries: Entry[], range: DateRange): Ledger {
       const next = inside[index + 1];
       // The total below the table already shows the balance after the very last entry.
       if (next && next.type !== 'payment') {
-        items.push({ kind: 'balance', key: `balance-${entry.id}`, balance, unpriced });
+        items.push({ kind: 'balance', key: `balance-${entry.id}`, balance });
       }
     }
   });

@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 
-import { AppText } from '@/components/ui';
+import { AppText, Icon } from '@/components/ui';
 import { Spacing, type Theme } from '@/constants/theme';
 import { useFormat } from '@/hooks/use-settings';
 import { isUnpriced, signedAmount, type LedgerItem } from '@/lib/ledger';
@@ -38,10 +38,7 @@ export function LedgerRow({
 
   if (item.kind !== 'entry') {
     // Bold on a shaded band, so a running balance is not read as another entry.
-    const label = [
-      t(item.kind === 'forward' ? 'broughtForward' : 'balance'),
-      item.unpriced > 0 && t('notPriced', { n: item.unpriced }),
-    ].filter(Boolean).join(' · ');
+    const label = t(item.kind === 'forward' ? 'broughtForward' : 'balance');
     return (
       <View
         style={{
@@ -60,6 +57,7 @@ export function LedgerRow({
   }
 
   const { entry } = item;
+  const unpriced = isUnpriced(entry);
   const text = { type: 'small', color: theme.text } as const;
   return (
     <Pressable
@@ -70,7 +68,7 @@ export function LedgerRow({
         flexDirection: 'row', alignItems: 'center', gap: Spacing.two,
         minHeight: 52, paddingHorizontal: Spacing.four, paddingVertical: Spacing.two,
         borderBottomWidth: 1, borderColor: theme.border,
-        backgroundColor: pressed ? theme.pressed : theme.card,
+        backgroundColor: pressed ? theme.pressed : unpriced ? theme.warningSoft : theme.card,
       })}>
       <AppText {...text} color={theme.textSecondary} style={{ width: COLUMN.date }}>
         {date(entry.date)}
@@ -83,7 +81,7 @@ export function LedgerRow({
       </View>
       <AppText {...text} style={[{ width: COLUMN.quantity }, NUMBERS]}>{entry.quantity ?? ''}</AppText>
       <View style={{ width: COLUMN.amount, alignItems: 'flex-end' }}>
-        {!isUnpriced(entry) ? (
+        {!unpriced ? (
           <AppText
             type="smallStrong"
             color={entry.type === 'payment' ? theme.success : theme.text}
@@ -93,13 +91,14 @@ export function LedgerRow({
         ) : (
           <Pressable
             accessibilityRole="button"
+            accessibilityLabel={t('setPrice')}
             hitSlop={8}
             onPress={() => onSetPrice(entry.id)}
             style={({ pressed }) => ({
-              paddingHorizontal: Spacing.three, paddingVertical: 6, borderRadius: 16,
-              backgroundColor: theme.warningSoft, opacity: pressed ? 0.6 : 1,
+              width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
+              backgroundColor: theme.card, opacity: pressed ? 0.6 : 1,
             })}>
-            <AppText type="smallStrong" color={theme.warning}>{t('setPrice')}</AppText>
+            <Icon name="edit" size={18} color={theme.warning} />
           </Pressable>
         )}
       </View>

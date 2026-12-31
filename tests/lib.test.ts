@@ -19,18 +19,18 @@ const entries = [
 ];
 const shape = (from: string | null, to: string | null) =>
   buildLedger(entries, { from, to }).items.map((item) =>
-    item.kind === 'entry' ? item.entry.id : `${item.kind} ${item.balance}/${item.unpriced}`
+    item.kind === 'entry' ? item.entry.id : `${item.kind} ${item.balance}`
   );
 
 test('one balance line after the last payment in a row', () => {
-  expect(shape(null, null)).toEqual([1, 2, 3, 4, 'balance 5000/0', 5, 6]);
+  expect(shape(null, null)).toEqual([1, 2, 3, 4, 'balance 5000', 5, 6]);
   expect(buildLedger(entries, { from: null, to: null })).toMatchObject({
     balance: 17000, unpriced: 1,
   });
 });
 
 test('a date range starts with the balance brought forward', () => {
-  expect(shape('2026-12-09', null)).toEqual(['forward 5000/1', 6]);
+  expect(shape('2026-12-09', null)).toEqual(['forward 5000', 6]);
   expect(buildLedger(entries, { from: '2026-12-09', to: null }).balance).toBe(17000);
   expect(shape(null, '2026-12-05')).toEqual([1, 2, 3, 4]);
 });
