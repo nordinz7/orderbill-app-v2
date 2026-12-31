@@ -28,7 +28,7 @@ test('balance is opening plus priced orders minus payments', async () => {
   await add({ type: 'payment', amount: 20000 });
   await add({ quantity: 5 });
   expect(await getCustomer(db, customer)).toMatchObject({
-    billed: 15000, paid: 20000, balance: 5000, unpriced: 1,
+    opening: 10000, billed: 15000, paid: 20000, balance: 5000, unpriced: 1,
   });
 });
 

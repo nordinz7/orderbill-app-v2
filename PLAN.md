@@ -74,7 +74,7 @@ settings
   - same phone number, or same name when one has no phone, counts as a duplicate and is not added
 - customer details
   - name, phone, address
-  - total billed, total paid, outstanding balance, orders not priced
+  - opening balance if there is one, total billed, total paid, outstanding balance, orders not priced
   - delete customer, with a warning if they still owe money
 
 ## 2. Settings tab

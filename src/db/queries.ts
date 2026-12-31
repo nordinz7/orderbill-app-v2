@@ -30,6 +30,8 @@ export type Entry = {
 };
 
 export type CustomerTotals = {
+  /** Negative when they had paid in advance. */
+  opening: number;
   billed: number;
   paid: number;
   balance: number;
@@ -43,6 +45,7 @@ export type EntryInput = Pick<Entry, 'type' | 'date' | 'description' | 'quantity
 
 const SELECT_WITH_TOTALS = `
   SELECT c.*,
+    COALESCE(SUM(CASE WHEN e.type = 'opening' THEN e.amount END), 0) AS opening,
     COALESCE(SUM(CASE WHEN e.type = 'order' THEN e.amount END), 0) AS billed,
     COALESCE(SUM(CASE WHEN e.type = 'payment' THEN e.amount END), 0) AS paid,
     COALESCE(SUM(CASE WHEN e.type = 'payment' THEN -e.amount ELSE e.amount END), 0) AS balance,

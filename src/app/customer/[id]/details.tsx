@@ -74,6 +74,12 @@ export default function CustomerDetailsScreen() {
         <Row label={t('address')} value={customer.address ?? '–'} />
       </Card>
       <Card>
+        {customer.opening !== 0 && (
+          <>
+            <Row label={t('openingBalance')} value={formatAmount(customer.opening)} />
+            <Divider />
+          </>
+        )}
         <Row label={t('totalBilled')} value={formatAmount(customer.billed)} />
         <Divider />
         <Row label={t('totalPaid')} value={formatAmount(customer.paid)} valueColor={theme.success} />
