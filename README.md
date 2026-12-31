@@ -114,13 +114,27 @@ One-time setup:
 
 For each release:
 
-1. Raise `version` in `app.json` if needed, then commit and push. EAS raises the version code itself.
+1. Raise `version` in `app.json` if that version already has a git tag, then commit and push. EAS raises the version code itself.
 2. Run `bun run release:playstore`. It sends the build to the **internal testing** track.
-3. Test the app from Google Play, then promote the release to production in Play Console.
+3. Install the app from Google Play with a tester account and test it. Also test updating from the version that users have now, and check that their records are still there.
+4. If you find a bug, fix it, commit and go back to step 2. Keep the same `version` unless native code changed.
+5. In Play Console, promote the tested release to production. Don't make a new build, so that users get exactly what you tested. Start with about 20% of users.
+6. Tag the commit that was built, which the build page on expo.dev shows. `main` may have moved on since then.
+
+   ```bash
+   git tag -a v1.1.0 <full-commit-sha> -m "Orderbill 1.1.0"
+   git push origin v1.1.0
+   ```
+
+7. Watch for crashes in Play Console, then raise the rollout to 100%.
+
+Each version has one tag. If you also publish an APK for it on GitHub, build the APK from the same commit.
 
 If the build works but the submission fails, run `bun run submit:playstore` and pick the production build. Don't pick a `preview` build, which is an APK for testing.
 
-These builds use the `production` channel, so they receive updates from `bun run ota:production`.
+These builds use the `production` channel, so they receive updates from `bun run ota:production`. An update reaches internal testers and production users on the same `version` at once, so test it with `bun run ota:preview` first.
+
+Back up before you switch a phone between a GitHub APK and the Google Play app. If they are signed with different keys, Android makes you uninstall one first, which deletes its records.
 
 ## License
 
