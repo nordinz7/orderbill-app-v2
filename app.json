@@ -19,7 +19,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": ["android.permission.WRITE_CONTACTS"],
-      "package": "com.nordinopenlabs.orderbillv2"
+      "package": "com.nordinopenlabs.orderbill"
     },
     "plugins": [
       "expo-router",

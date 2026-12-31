@@ -34,6 +34,8 @@
 
 To upgrade, install the new APK over the old one. **Don't uninstall first:** your records are stored only on the phone, so uninstalling deletes them. Make a backup in Settings before you upgrade.
 
+Early test builds used the package name `com.nordinopenlabs.orderbillv2`, so newer builds install next to them as a separate app. Back up in the early build and restore in the new one before you uninstall it.
+
 ## Development
 
 You need [Bun](https://bun.sh), the Node version in [.nvmrc](.nvmrc), and the Android SDK. The app doesn't run in Expo Go.
@@ -104,9 +106,11 @@ These APKs use the `preview` channel, so they also receive test updates. That is
 
 One-time setup:
 
-1. Create the app in [Play Console](https://play.google.com/console) with the package name `com.nordinopenlabs.orderbillv2`.
-2. Create a Google service account key, and give the account permission to release the app in Play Console.
-3. Run `bunx eas-cli credentials --platform android` and upload the key to EAS. Never commit it.
+1. Use the existing app in [Play Console](https://play.google.com/console), `com.nordinopenlabs.orderbill`. This app replaces the older one there.
+2. Run `bunx eas-cli credentials --platform android` and set the upload key to the one the older app used. Google Play rejects any other key.
+3. Run `bunx eas-cli build:version:set --platform android --profile production` and enter `20`, the older app's last version code.
+4. Create a Google service account key, and give the account permission to release the app in Play Console.
+5. Run `bunx eas-cli credentials --platform android` again and upload the service account key to EAS. Never commit it.
 
 For each release:
 
