@@ -37,9 +37,9 @@ export function LedgerRow({
   const { t, date } = useFormat();
 
   if (item.kind !== 'entry') {
-    // A balance between entries is only the amount, to keep the table quiet.
+    // Bold on a shaded band, so a running balance is not read as another entry.
     const label = [
-      item.kind === 'forward' && t('broughtForward'),
+      t(item.kind === 'forward' ? 'broughtForward' : 'balance'),
       item.unpriced > 0 && t('notPriced', { n: item.unpriced }),
     ].filter(Boolean).join(' · ');
     return (
@@ -49,10 +49,10 @@ export function LedgerRow({
           paddingHorizontal: Spacing.four, paddingVertical: Spacing.two,
           borderBottomWidth: 1, borderColor: theme.border, backgroundColor: theme.background,
         }}>
-        <AppText type="small" color={theme.textSecondary} style={{ flexShrink: 1 }}>
+        <AppText type="smallStrong" color={theme.text} style={{ flexShrink: 1 }}>
           {label}
         </AppText>
-        <AppText type="small" color={theme.textSecondary} style={NUMBERS}>
+        <AppText type="smallStrong" color={theme.text} style={NUMBERS}>
           {formatAmount(item.balance)}
         </AppText>
       </View>

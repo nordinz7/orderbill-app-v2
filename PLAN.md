@@ -54,7 +54,7 @@ settings
   - tap the customer name to open customer details
   - table columns: date, description, quantity, amount
   - dates outside the current year show a short year, such as 28 Nov ’25
-  - balance line without a label between rows after each payment (last one if several in a row)
+  - shaded, bold "balance" line between rows after each payment (last one if several in a row)
   - current balance as the last line of the table, with count of orders not priced
   - "Set price" on orders without an amount, and a filter to show only those
   - starts from the last payment, or shows all if nothing was paid; pulling down adds the entries back to the payment before
@@ -65,7 +65,7 @@ settings
   - share as invoice image for a chosen date range
     - starts with the dates chosen on the entries screen, and pulls down for more the same way
     - company details as the header
-    - compact table with the same columns as the entries table, and light balance lines
+    - compact table with the same columns as the entries table, and the same shaded balance lines
     - only the balance due at the bottom
     - split into several images after 25 rows
     - warn if the range has orders not priced

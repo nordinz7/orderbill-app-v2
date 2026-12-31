@@ -135,15 +135,15 @@ function InvoiceRow({ item }: { item: LedgerItem }) {
   const { t, date } = useFormat();
 
   if (item.kind !== 'entry') {
-    // A balance between entries is only the amount, to keep the table quiet.
+    // Bold on a shaded band, so a running balance is not read as another entry.
     const label = [
-      item.kind === 'forward' && t('broughtForward'),
+      t(item.kind === 'forward' ? 'broughtForward' : 'balance'),
       item.unpriced > 0 && t('notPriced', { n: item.unpriced }),
     ].filter(Boolean).join(' · ');
     return (
-      <View style={{ flexDirection: 'row' }}>
-        <Cell color={theme.textSecondary}>{label}</Cell>
-        <Cell width={COLUMN.amount} color={theme.textSecondary} style={NUMBERS}>
+      <View style={{ flexDirection: 'row', backgroundColor: theme.background }}>
+        <Cell strong>{label}</Cell>
+        <Cell strong width={COLUMN.amount} style={NUMBERS}>
           {formatAmount(item.balance)}
         </Cell>
       </View>
