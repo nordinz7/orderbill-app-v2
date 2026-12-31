@@ -49,6 +49,11 @@ bunx expo run:android
 | `bun run doctor` | Check the Expo setup for problems |
 | `bun run build:android` | Build a test APK on EAS |
 | `bun run build:list` | List recent builds |
+| `bun run release:playstore` | Run the checks, build for Google Play and submit to internal testing |
+| `bun run build:playstore` | Build for Google Play without submitting |
+| `bun run submit:playstore` | Submit a finished build to internal testing |
+| `bun run submit:list` | List recent Google Play submissions |
+| `bun run version:playstore` | Show the latest Android version code |
 | `bun run ota:preview` | Send an over-the-air (OTA) update to test builds |
 | `bun run ota:production` | Send an OTA update to production builds |
 
@@ -94,6 +99,24 @@ Close and reopen the app, up to twice, to see the change.
    ```
 
 These APKs use the `preview` channel, so they also receive test updates. That is why the release is marked as a pre-release.
+
+### Publish on Google Play
+
+One-time setup:
+
+1. Create the app in [Play Console](https://play.google.com/console) with the package name `com.nordinopenlabs.orderbillv2`.
+2. Create a Google service account key, and give the account permission to release the app in Play Console.
+3. Run `bunx eas-cli credentials --platform android` and upload the key to EAS. Never commit it.
+
+For each release:
+
+1. Raise `version` in `app.json` if needed, then commit and push. EAS raises the version code itself.
+2. Run `bun run release:playstore`. It sends the build to the **internal testing** track.
+3. Test the app from Google Play, then promote the release to production in Play Console.
+
+If the build works but the submission fails, run `bun run submit:playstore` and pick the production build. Don't pick a `preview` build, which is an APK for testing.
+
+These builds use the `production` channel, so they receive updates from `bun run ota:production`.
 
 ## License
 

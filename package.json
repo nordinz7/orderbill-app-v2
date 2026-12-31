@@ -55,6 +55,11 @@
     "build:android": "bunx eas-cli build --platform android --profile preview",
     "build:ios": "bunx eas-cli build --platform ios --profile preview",
     "build:list": "bunx eas-cli build:list",
+    "build:playstore": "bunx eas-cli build --platform android --profile production",
+    "submit:playstore": "bunx eas-cli submit --platform android --profile production",
+    "submit:list": "bunx eas-cli submit:list --platform android",
+    "release:playstore": "bun run check && bunx eas-cli build --platform android --profile production --auto-submit",
+    "version:playstore": "bunx eas-cli build:version:get --platform android --profile production",
     "ota:production": "bunx eas-cli update --channel production --environment production",
     "ota:preview": "bunx eas-cli update --channel preview --environment preview"
   },
