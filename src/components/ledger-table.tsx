@@ -11,12 +11,14 @@ const NUMBERS = { textAlign: 'right', fontVariant: ['tabular-nums'] } as const;
 
 export function LedgerHeader({ theme }: { theme: Theme }) {
   const { t } = useFormat();
-  const cell = { type: 'smallStrong', color: theme.textSecondary, numberOfLines: 1 } as const;
+  // Not bold and on a darker band, so it is not read as a balance row.
+  const cell = { type: 'small', color: theme.textSecondary, numberOfLines: 1 } as const;
   return (
     <View
       style={{
         flexDirection: 'row', gap: Spacing.two, paddingHorizontal: Spacing.four,
         paddingVertical: Spacing.two, borderBottomWidth: 1, borderColor: theme.border,
+        backgroundColor: theme.pressed,
       }}>
       <AppText {...cell} style={{ width: COLUMN.date }}>{t('date')}</AppText>
       <AppText {...cell} style={{ flex: 1 }}>{t('description')}</AppText>

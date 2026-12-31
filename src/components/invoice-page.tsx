@@ -94,7 +94,7 @@ export function InvoicePage({
         <View
           style={{
             flexDirection: 'row', marginBottom: 2, paddingVertical: 4,
-            backgroundColor: theme.background,
+            backgroundColor: theme.pressed,
           }}>
           <HeaderCell width={COLUMN.date}>{t('date')}</HeaderCell>
           <HeaderCell>{t('description')}</HeaderCell>
@@ -165,9 +165,14 @@ function InvoiceRow({ item }: { item: LedgerItem }) {
   );
 }
 
-/** Shrinks to stay on one line, since a long heading would break inside the word. */
+/**
+ * Shrinks to stay on one line, since a long heading would break inside the word.
+ * Not bold and on a darker band, so it is not read as a balance row.
+ */
 function HeaderCell(props: ComponentProps<typeof Cell>) {
-  return <Cell strong size={14} numberOfLines={1} adjustsFontSizeToFit {...props} />;
+  return (
+    <Cell size={14} color={theme.textSecondary} numberOfLines={1} adjustsFontSizeToFit {...props} />
+  );
 }
 
 /** One table cell. Fills the space left when it has no width. */
